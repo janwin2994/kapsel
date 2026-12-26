@@ -9,6 +9,7 @@
     text         Anleitung
     zeit         5, 10 oder 20
     ort          ["drinnen"], ["draussen"] oder ["drinnen", "draussen"]
+                 Nur ["draussen"] zeigt auf dem Zettel den Zusatz "draußen"
     ausruestung  [] = nichts nötig, sonst zum Beispiel ["matte"]
                  Möglich: "matte", "springseil", "hanteln", "band", "ball"
                  Stehen mehrere drin, werden alle gebraucht.

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sportwürfel</title>
-<meta name="description" content="Zeit, Ort und Ausrüstung wählen, würfeln, bewegen.">
-<meta name="theme-color" content="#a63a28">
+<meta name="description" content="Halten, Challenge ziehen, bewegen.">
+<meta name="theme-color" content="#14211d">
 <meta name="apple-mobile-web-app-title" content="Sportwürfel">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -15,69 +15,49 @@
 <body>
 <main>
   <header>
-    <h1>Sportwürfel</h1>
-    <p class="stand"><b id="punkte">0</b> <span>Punkte</span></p>
-    <p class="stand"><b id="serie">0</b> <span id="serie-wort">Tage Serie</span></p>
+    <h1 class="unsichtbar">Sportwürfel</h1>
+    <p id="stand"></p>
+    <button id="einstellen" class="symbol" type="button" aria-label="Ausrüstung ändern">
+      <svg viewBox="0 0 24 24"><path d="M4 8h9m5 0h2M4 16h2m5 0h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg>
+    </button>
   </header>
 
-  <form id="auswahl">
-    <fieldset>
-      <legend>Zeit</legend>
-      <div class="reihe">
-        <label><input type="radio" name="zeit" value="5"><span>5 Min.</span></label>
-        <label><input type="radio" name="zeit" value="10"><span>10 Min.</span></label>
-        <label><input type="radio" name="zeit" value="20"><span>20 Min.</span></label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Ort</legend>
-      <div class="reihe">
-        <label><input type="radio" name="ort" value="drinnen"><span>Drinnen</span></label>
-        <label><input type="radio" name="ort" value="draussen"><span>Draußen</span></label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Ausrüstung, falls vorhanden</legend>
-      <div class="reihe frei">
-        <label><input type="checkbox" name="ausruestung" value="matte"><span>Matte</span></label>
-        <label><input type="checkbox" name="ausruestung" value="springseil"><span>Springseil</span></label>
-        <label><input type="checkbox" name="ausruestung" value="ball"><span>Ball</span></label>
-        <label><input type="checkbox" name="ausruestung" value="hanteln"><span>Kurzhanteln</span></label>
-        <label><input type="checkbox" name="ausruestung" value="band"><span>Widerstandsband</span></label>
-      </div>
-    </fieldset>
-  </form>
-
-  <section class="bahn">
-    <button id="wuerfel" type="button" aria-label="Würfeln">
-      <span class="sprung"><span class="neigung"><span class="koerper" id="koerper">
-        <span class="seite s1"><i></i></span>
-        <span class="seite s2"><i></i><i></i></span>
-        <span class="seite s3"><i></i><i></i><i></i></span>
-        <span class="seite s4"><i></i><i></i><i></i><i></i></span>
-        <span class="seite s5"><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="seite s6"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      </span></span></span>
-      <span class="schatten"></span>
-    </button>
-    <p id="hinweis">Tipp auf den Würfel</p>
-  </section>
-
-  <div aria-live="polite">
-    <article id="karte" hidden>
-      <p id="k-info"></p>
-      <h2 id="k-titel"></h2>
-      <p id="k-text"></p>
-      <div class="knoepfe">
-        <button id="geschafft" type="button"></button>
-        <button id="nochmal" type="button">Nochmal würfeln</button>
-      </div>
-    </article>
-    <p id="meldung" hidden></p>
+  <div class="mitte">
+    <button id="kugel" class="kugel" type="button" aria-label="Gedrückt halten, um eine Challenge zu ziehen"></button>
+    <p id="hinweis">Halten</p>
   </div>
-  <p class="fuss">Mach nur, was dir guttut. Bei Schmerzen oder Schwindel aufhören.</p>
+
+  <fieldset class="zeiten">
+    <legend class="unsichtbar">Zeit in Minuten</legend>
+    <label><input type="radio" name="zeit" value="5"><span>5</span></label>
+    <label><input type="radio" name="zeit" value="10"><span>10</span></label>
+    <label><input type="radio" name="zeit" value="20"><span>20</span></label>
+    <span aria-hidden="true">Min.</span>
+  </fieldset>
+  <p id="meldung" role="status" hidden></p>
 </main>
+
+<div id="fund" hidden>
+  <span class="haelfte oben"></span>
+  <article id="zettel">
+    <p id="z-info"></p>
+    <h2 id="z-titel" tabindex="-1"></h2>
+    <p id="z-text"></p>
+    <button id="geschafft" class="haupt" type="button">Geschafft</button>
+    <button id="andere" class="neben" type="button">Andere</button>
+  </article>
+  <span class="haelfte unten"></span>
+</div>
+
+<dialog id="ausruestung" aria-labelledby="a-titel">
+  <h2 id="a-titel">Was hast du da?</h2>
+  <form method="dialog">
+    <div class="auswahl" id="a-liste"></div>
+    <button class="haupt">Fertig</button>
+  </form>
+</dialog>
 <script src="challenges.js"></script>
+<script src="kugel.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

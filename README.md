@@ -1,6 +1,6 @@
 # Sportwürfel
 
-Zeit, Ort und Ausrüstung wählen, auf den Würfel tippen, Challenge machen.
+Zeit wählen, Kugel gedrückt halten, Challenge machen. Die Ausrüstung steckt hinter dem Symbol oben rechts.
 Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen nur im Browser.
 
 ## Challenges ändern
@@ -12,6 +12,7 @@ Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen 
 ## Punkte und Serie
 
 5 Min. = 10, 10 Min. = 20, 20 Min. = 40 Punkte (Zeile `PUNKTE` in `app.js`).
+Wie lange gehalten wird, steht in `kugel.js` (Zeile `HALTEN`).
 Die Serie zählt Tage in Folge mit mindestens einer geschafften Challenge.
 
 ## Lokal starten
