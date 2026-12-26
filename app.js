@@ -17,7 +17,7 @@ const stand = {
   punkte: 0, serie: 0, letzterTag: null,
   auswahl: { zeit: 5, ausruestung: [], fitness: null },
   eingerichtet: false,
-  aktuell: null, farbe: FARBEN[0], zuletzt: null, geuebt: false,
+  aktuell: null, zuletzt: null, geuebt: false,
 };
 try { Object.assign(stand, JSON.parse(localStorage.getItem(SPEICHER))); } catch { /* leer oder gesperrt */ }
 
@@ -69,9 +69,14 @@ function zeigeStand() {
 }
 
 // ---------- Ziehen ----------
-kugel($("kugel"), {
-  beiAbbruch: () => $("hinweis").classList.remove("weg"),
-  beiFertig: (farbe) => {
+let hinweisUhr = 0;
+halteKnopf($("halten"), {
+  beiAbbruch: () => {
+    $("hinweis").textContent = "Länger halten";
+    clearTimeout(hinweisUhr);
+    hinweisUhr = setTimeout(() => { $("hinweis").textContent = "Halten"; }, 1800);
+  },
+  beiFertig: () => {
     const topf = passende();
     if (!topf.length) {
       if (gueltig.length) melden("Dafür gibt es noch keine Challenge.");
@@ -81,11 +86,10 @@ kugel($("kugel"), {
     const wahl = andere.length ? andere : topf;
     stand.aktuell = wahl[Math.floor(Math.random() * wahl.length)];
     stand.zuletzt = stand.aktuell.titel;
-    stand.farbe = farbe;
     stand.geuebt = true;
     speichern();
-    $("hinweis").classList.add("weg");
-    return zettelAuf(farbe, stand.aktuell);
+    $("halten").classList.remove("neu");
+    return zettelAuf(stand.aktuell);
   },
 });
 
@@ -102,7 +106,7 @@ async function schliessen(geschafft) {
   speichern();
   await zettelZu(geschafft);
   zeigeStand();
-  $("kugel").focus({ preventScroll: true, focusVisible: false });
+  $("halten").focus({ preventScroll: true, focusVisible: false });
 }
 $("andere").addEventListener("click", () => schliessen(false));
 $("geschafft").addEventListener("click", () => schliessen(true));
@@ -132,10 +136,12 @@ function zeigeAngaben() {
   setze("f-fit", (w) => Number(w) === fitness);
   setze("f-geraete", (w) => ausruestung.includes(w));
   $("f-geraete-weiter").textContent = ausruestung.length ? "Weiter" : "Nichts davon";
+  $("f-geraete-weiter").className = ausruestung.length ? "haupt" : "neben";
 }
 
 function zeigeSchritt(n) {
   schritt = n;
+  document.body.classList.toggle("ruhig", n > 0); // Bild nur auf dem ersten Bildschirm scharf
   schritte.forEach((s, i) => { s.hidden = i !== n; });
   $("zurueck").style.visibility = n ? "visible" : "hidden";
   document.querySelectorAll(".fortschritt i").forEach((e, i) => e.classList.toggle("an", i < n));
@@ -168,6 +174,7 @@ function oeffneEinstieg(n) {
 }
 function zeigeStart() {
   document.body.classList.remove("fragen");
+  document.body.classList.add("ruhig");
   $("einstieg").hidden = true;
   $("start").inert = false;
   zeigeZeit();
@@ -203,13 +210,13 @@ $("einstellen").addEventListener("click", () => oeffneEinstieg(1));
 // ---------- Start ----------
 document.addEventListener("visibilitychange", () => { if (!document.hidden) zeigeStand(); });
 zeigeStand();
-$("hinweis").classList.toggle("weg", stand.geuebt);
+$("halten").classList.toggle("neu", !stand.geuebt);
 if (stand.erledigt) stand.aktuell = null; // Stand aus der ersten Version
 delete stand.erledigt;
 if (stand.eingerichtet) {
   zeigeStart();
   // Eine offene Challenge bleibt nach dem Neuladen sichtbar
-  if (stand.aktuell) zettelAuf(stand.farbe, stand.aktuell);
+  if (stand.aktuell) zettelAuf(stand.aktuell);
 } else {
   stand.aktuell = null;
   oeffneEinstieg(0);

@@ -25,22 +25,24 @@
   </header>
 
   <div class="mitte">
-    <button id="kugel" class="kugel" type="button" aria-label="Gedrückt halten, um eine Challenge zu ziehen"></button>
-    <p id="hinweis">Halten</p>
+    <button id="halten" type="button" aria-label="Gedrückt halten, um eine Challenge zu ziehen">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="spur" cx="50" cy="50" r="48"/><circle class="ring" cx="50" cy="50" r="48" pathLength="100" transform="rotate(-90 50 50)"/></svg>
+      <span class="scheibe"><span id="hinweis">Halten</span></span>
+    </button>
+    <fieldset class="zeiten">
+      <legend class="unsichtbar">Zeit in Minuten</legend>
+      <label><input type="radio" name="zeit" value="5"><span>5</span></label>
+      <label><input type="radio" name="zeit" value="10"><span>10</span></label>
+      <label><input type="radio" name="zeit" value="20"><span>20</span></label>
+      <span aria-hidden="true">Min.</span>
+    </fieldset>
   </div>
-
-  <fieldset class="zeiten">
-    <legend class="unsichtbar">Zeit in Minuten</legend>
-    <label><input type="radio" name="zeit" value="5"><span>5</span></label>
-    <label><input type="radio" name="zeit" value="10"><span>10</span></label>
-    <label><input type="radio" name="zeit" value="20"><span>20</span></label>
-    <span aria-hidden="true">Min.</span>
-  </fieldset>
   <p id="meldung" role="status" hidden></p>
 </main>
 
 <div id="fund" hidden>
   <span class="haelfte oben"></span>
+  <span class="haelfte unten"></span>
   <article id="zettel">
     <p id="z-info"></p>
     <h2 id="z-titel" tabindex="-1"></h2>
@@ -48,7 +50,6 @@
     <button id="geschafft" class="haupt" type="button">Geschafft</button>
     <button id="andere" class="neben" type="button">Andere</button>
   </article>
-  <span class="haelfte unten"></span>
 </div>
 
 <section id="einstieg" hidden>
@@ -67,12 +68,13 @@
   </div>
   <div class="schritt" hidden>
     <h2 tabindex="-1">Was hast du da?</h2>
+    <p>Mehrfach möglich</p>
     <div class="kacheln" id="f-geraete"></div>
-    <button class="haupt" type="button" id="f-geraete-weiter" data-weiter></button>
+    <button type="button" id="f-geraete-weiter" data-weiter></button>
   </div>
 </section>
 <script src="challenges.js"></script>
-<script src="kugel.js"></script>
+<script src="halten.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
