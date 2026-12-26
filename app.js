@@ -112,7 +112,7 @@ const zeitfelder = [...document.querySelectorAll("[name=zeit]")];
 function zeigeZeit() { for (const f of zeitfelder) f.checked = Number(f.value) === stand.auswahl.zeit; }
 for (const f of zeitfelder) f.addEventListener("change", () => { stand.auswahl.zeit = Number(f.value); speichern(); });
 
-// ---------- Einstieg: drei Fragen vor der ersten Challenge ----------
+// ---------- Einstieg: zwei Fragen vor der ersten Challenge ----------
 const BILDER = {
   matte: '<path d="M5 20h22a4 4 0 1 0-4-4v4M5 20v4h22"/>',
   springseil: '<path d="M8 5v7M24 5v7M8 12c0 20 16 20 16 0"/>',
@@ -127,11 +127,10 @@ const blende = (element, von, nach, ms) => element.animate(
   { duration: RUHIG ? 1 : ms, easing: "ease-in-out" }).finished;
 
 function zeigeAngaben() {
-  const { fitness, ausruestung, zeit } = stand.auswahl;
+  const { fitness, ausruestung } = stand.auswahl;
   const setze = (id, an) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", an(b.dataset.wert)));
   setze("f-fit", (w) => Number(w) === fitness);
   setze("f-geraete", (w) => ausruestung.includes(w));
-  setze("f-zeit", (w) => stand.eingerichtet && Number(w) === zeit);
   $("f-geraete-weiter").textContent = ausruestung.length ? "Weiter" : "Nichts davon";
 }
 
@@ -178,7 +177,6 @@ function zeigeStart() {
 const knopf = (wert, inhalt) => `<button type="button" data-wert="${wert}">${inhalt}</button>`;
 $("f-fit").innerHTML = Object.entries(FITNESS).map(([w, f]) => knopf(w, f.name)).join("");
 $("f-geraete").innerHTML = Object.entries(NAMEN).map(([w, n]) => knopf(w, `<svg viewBox="0 0 32 32" aria-hidden="true">${BILDER[w]}</svg>${n}`)).join("");
-$("f-zeit").innerHTML = Object.keys(PUNKTE).map((w) => knopf(w, `${w} Minuten`)).join("");
 
 function waehle(id, setzen, weiter) {
   $(id).addEventListener("click", (e) => {
@@ -194,7 +192,6 @@ function waehle(id, setzen, weiter) {
   });
 }
 waehle("f-fit", (w) => { stand.auswahl.fitness = Number(w); }, true);
-waehle("f-zeit", (w) => { stand.auswahl.zeit = Number(w); }, true);
 waehle("f-geraete", (w) => {
   const a = stand.auswahl.ausruestung;
   stand.auswahl.ausruestung = a.includes(w) ? a.filter((x) => x !== w) : [...a, w];

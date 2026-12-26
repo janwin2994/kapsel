@@ -1,6 +1,6 @@
 # Sportwürfel
 
-Zeit wählen, Kugel gedrückt halten, Challenge machen. Fitness, Ausrüstung und Zeit fragt die App beim ersten Start ab, ändern geht über das Symbol oben rechts.
+Zeit wählen, Kugel gedrückt halten, Challenge machen. Fitness und Ausrüstung fragt die App beim ersten Start ab, ändern geht über das Symbol oben rechts.
 Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen nur im Browser.
 
 ## Challenges ändern
