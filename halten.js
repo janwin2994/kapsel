@@ -3,7 +3,7 @@
 
 const HALTEN = 1100; // so lange muss gehalten werden, in Millisekunden
 // Dauer der Übergänge in Millisekunden
-const TEMPO = { innehalten: 300, oeffnen: 1400, schliessen: 800 };
+const TEMPO = { innehalten: 300, fahrt: 1400, zurueck: 900, lob: 1100 };
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function halteKnopf(knopf, { beiFertig, beiAbbruch }) {
@@ -66,48 +66,83 @@ function halteKnopf(knopf, { beiFertig, beiAbbruch }) {
   knopf.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
-// ---------- Zettel ----------
+// ---------- Challenge im Vollbild ----------
 const element = (id) => document.getElementById(id);
+const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function zettelAuf(c) {
-  const fund = element("fund"), zettel = element("zettel");
+// "10 Aufstiege" wird zu großer Zahl und Text, "Gerade Minute: 6 Liegestütze" bekommt eine Zusatzzeile
+function zeileFuer(text) {
+  const li = document.createElement("li");
+  let zusatz = "", m = text.match(/^([^:]+): (\d+ [^,]+)$/);
+  if (m) [, zusatz, text] = m;
+  m = text.match(/^(\d+)(-mal)? (.+)$/);
+  const neu = (klasse, inhalt) => { const s = document.createElement("span"); s.className = klasse; s.textContent = inhalt; return s; };
+  if (m) {
+    const rest = m[2] ? m[3][0].toUpperCase() + m[3].slice(1) : m[3];
+    li.append(neu("zahl", m[1]), document.createTextNode(" "));
+    const w = neu("wort", rest);
+    if (zusatz) w.append(neu("zusatz", zusatz));
+    li.append(w);
+  } else {
+    li.append(neu("wort allein", text));
+  }
+  if (/\bPause$/.test(text)) li.classList.add("pause");
+  return li;
+}
+
+// Die Scheibe fährt von der Mitte nach unten und deckt dabei die Übungen auf
+function fahrt(dauer, rueckwaerts) {
+  const knopf = element("fertig"), blatt = element("blatt");
+  const von = element("halten").getBoundingClientRect(), nach = knopf.getBoundingClientRect(), b = blatt.getBoundingClientRect();
+  const y0 = von.top + von.height / 2, y1 = nach.top + nach.height / 2;
+  const dx = von.left + von.width / 2 - (nach.left + nach.width / 2);
+  const zeit = { duration: RUHIG ? 1 : dauer, easing: "cubic-bezier(.55, 0, .2, 1)", fill: "both", direction: rueckwaerts ? "reverse" : "normal" };
+  return [
+    knopf.animate([{ transform: `translate(${dx}px, ${y0 - y1}px) scale(${von.width / nach.width})` }, { transform: "none" }], zeit),
+    element("fertig-text").animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], zeit),
+    element("andere").animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], zeit),
+    blatt.animate([
+      { opacity: 0, clipPath: `inset(0 -40px ${b.bottom - y0}px -40px)` }, { opacity: 1, offset: .35 },
+      { opacity: 1, clipPath: `inset(0 -40px ${b.bottom - y1}px -40px)` }], zeit),
+  ];
+}
+
+async function zettelAuf(c) {
   const geraet = c.ausruestung.map((a) => NAMEN[a]).join(" und ");
   element("z-info").textContent =
     `${c.zeit} Minuten${c.ort.includes("drinnen") ? "" : " draußen"}${geraet ? ", " + geraet : ""}`;
   element("z-titel").textContent = c.titel;
   element("z-warm").textContent = c.aufwaermen ? "Aufwärmen: " + menge(c.aufwaermen) : "";
   element("z-warm").hidden = !c.aufwaermen;
-  element("z-liste").replaceChildren(...c.uebungen.map((u) => {
-    const zeile = document.createElement("li");
-    zeile.textContent = menge(u);
-    return zeile;
-  }));
+  const zeilen = c.uebungen.map((u) => zeileFuer(menge(u)));
+  element("z-liste").replaceChildren(...zeilen);
+  element("z-liste").classList.toggle("ohne-zahl", !zeilen.some((z) => z.querySelector(".zahl")));
+  element("z-liste").classList.toggle("viel", zeilen.length > 3);
   element("z-ablauf").textContent = menge(c.ablauf);
-  const s = document.querySelector(".scheibe").getBoundingClientRect();
-  fund.hidden = false;
+  element("fertig-text").textContent = "Geschafft";
+  element("fund").hidden = false;
+  element("fund").scrollTop = 0;
   document.querySelector("main").inert = true;
   element("z-titel").focus({ preventScroll: true });
-
-  // Die beiden Hälften liegen genau auf der Scheibe und gleiten von dort auseinander
-  const z = zettel.getBoundingClientRect();
-  const dy = s.top + s.height / 2 - (z.top + z.height / 2);
-  const zeit = { duration: RUHIG ? 1 : TEMPO.oeffnen, easing: "cubic-bezier(.6, 0, .2, 1)", fill: "both" };
-  for (const [klasse, seite] of [[".oben", -1], [".unten", 1]]) {
-    const h = fund.querySelector(klasse);
-    Object.assign(h.style, { width: `${s.width}px`, height: `${s.height / 2}px`, left: `${s.left}px`, top: `${s.top + (seite > 0 ? s.height / 2 : 0)}px` });
-    h.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .35 }, { opacity: 0, offset: .8 }, { transform: `translateY(${seite * z.height / 2 - dy}px)`, opacity: 0 }], zeit);
-  }
-  return zettel.animate(
-    [{ transform: `translateY(${dy}px) scale(.5, 0)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: "none", opacity: 1 }],
-    { ...zeit, fill: "backwards" }).finished;
+  const laufend = fahrt(TEMPO.fahrt, false);
+  await Promise.all(laufend.map((a) => a.finished));
+  laufend.forEach((a) => a.cancel());
 }
 
-async function zettelZu(geschafft) {
-  const zeit = { duration: RUHIG ? 1 : TEMPO.schliessen, easing: "cubic-bezier(.5, 0, .7, .4)", fill: "forwards" };
-  const weg = element("zettel").animate(
-    [{ transform: "none", opacity: 1 }, { transform: `translateY(${geschafft ? -90 : 50}px) scale(.94)`, opacity: 0 }], zeit);
-  await weg.finished;
-  element("fund").hidden = true;
-  weg.cancel();
+// lob: Texte, die nacheinander in der Scheibe erscheinen, zum Beispiel "+20" und "4 Tage"
+async function zettelZu(lob = []) {
+  const text = element("fertig-text"), fund = element("fund");
+  if (lob.length) fund.classList.add("lob");
+  for (const t of lob) {
+    text.textContent = t;
+    text.animate([{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { duration: RUHIG ? 1 : 300, easing: "ease-out" });
+    await warte(TEMPO.lob);
+  }
+  fund.scrollTop = 0;
+  const laufend = fahrt(TEMPO.zurueck, true);
+  await Promise.all(laufend.map((a) => a.finished));
+  fund.hidden = true;
+  fund.classList.remove("lob");
+  laufend.forEach((a) => a.cancel());
   document.querySelector("main").inert = false;
 }

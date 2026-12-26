@@ -15,6 +15,10 @@ Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen 
 5 Min. = 10, 10 Min. = 20, 20 Min. = 40 Punkte (Zeile `PUNKTE` in `app.js`).
 Haltedauer und Tempo der Übergänge stehen in `halten.js` (`HALTEN` und `TEMPO`).
 
+## Schrift
+
+Gidole, eine freie DIN-Schrift (SIL Open Font License, siehe `schrift/LICENSE.txt`).
+
 ## Hintergrundbild
 
 `bilder/hintergrund.jpg` durch ein eigenes Bild mit demselben Namen ersetzen (Hochformat, am besten unter 400 KB).

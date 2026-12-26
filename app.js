@@ -5,9 +5,9 @@ const NAMEN = { matte: "Matte", springseil: "Springseil", hanteln: "Kurzhanteln"
 const ORTE = ["drinnen", "draussen"];
 // Welche Stufen (siehe challenges.js) zu welcher Fitness passen
 const FITNESS = {
-  1: { name: "Ich fange gerade an", stufen: [1, 2] },
-  2: { name: "Ab und zu aktiv", stufen: [1, 2, 3] },
-  3: { name: "Regelmäßig im Training", stufen: [2, 3] },
+  1: { name: "Ich fange gerade an", beispiel: "etwa 6 Kniebeugen am Stück", stufen: [1, 2] },
+  2: { name: "Ab und zu aktiv", beispiel: "etwa 10 Kniebeugen am Stück", stufen: [1, 2, 3] },
+  3: { name: "Regelmäßig im Training", beispiel: "etwa 15 Kniebeugen am Stück", stufen: [2, 3] },
 };
 const SPEICHER = "kapsel";
 const $ = (id) => document.getElementById(id);
@@ -79,13 +79,15 @@ function zeigeStand() {
 }
 
 // ---------- Ziehen ----------
-let hinweisUhr = 0;
+// Kurz getippt statt gehalten: der Text in der Scheibe erklärt es
+function erklaere(id, hilfe, normal) {
+  const e = $(id);
+  e.textContent = hilfe;
+  clearTimeout(e.uhr);
+  e.uhr = setTimeout(() => { if (e.textContent === hilfe) e.textContent = normal; }, 1800);
+}
 halteKnopf($("halten"), {
-  beiAbbruch: () => {
-    $("hinweis").textContent = "Länger halten";
-    clearTimeout(hinweisUhr);
-    hinweisUhr = setTimeout(() => { $("hinweis").textContent = "Halten"; }, 1800);
-  },
+  beiAbbruch: () => erklaere("hinweis", "Länger halten", "Halten"),
   beiFertig: () => {
     const topf = passende();
     if (!topf.length) {
@@ -105,21 +107,26 @@ halteKnopf($("halten"), {
 
 async function schliessen(geschafft) {
   if (!stand.aktuell) return;
+  const punkte = PUNKTE[stand.aktuell.zeit];
   if (geschafft) {
     if (stand.letzterTag !== heute()) {
       stand.serie = serieJetzt() + 1;
       stand.letzterTag = heute();
     }
-    stand.punkte += PUNKTE[stand.aktuell.zeit];
+    stand.punkte += punkte;
   }
   stand.aktuell = null;
   speichern();
-  await zettelZu(geschafft);
+  const tage = serieJetzt();
+  await zettelZu(geschafft ? [`+${punkte}`, tage === 1 ? "1 Tag" : `${tage} Tage`] : []);
   zeigeStand();
   $("halten").focus({ preventScroll: true, focusVisible: false });
 }
 $("andere").addEventListener("click", () => schliessen(false));
-$("geschafft").addEventListener("click", () => schliessen(true));
+halteKnopf($("fertig"), {
+  beiAbbruch: () => erklaere("fertig-text", "Halten", "Geschafft"),
+  beiFertig: () => schliessen(true),
+});
 
 // ---------- Zeitwahl auf dem Startbildschirm ----------
 const zeitfelder = [...document.querySelectorAll("[name=zeit]")];
@@ -127,14 +134,6 @@ function zeigeZeit() { for (const f of zeitfelder) f.checked = Number(f.value) =
 for (const f of zeitfelder) f.addEventListener("change", () => { stand.auswahl.zeit = Number(f.value); speichern(); });
 
 // ---------- Einstieg: zwei Fragen vor der ersten Challenge ----------
-const BILDER = {
-  matte: '<path d="M5 20h22a4 4 0 1 0-4-4v4M5 20v4h22"/>',
-  springseil: '<path d="M8 5v7M24 5v7M8 12c0 20 16 20 16 0"/>',
-  hanteln: '<path d="M11 16h10M8 10v12M11 8v16M21 8v16M24 10v12"/>',
-  band: '<rect x="4" y="10" width="24" height="12" rx="6"/><rect x="8" y="14" width="16" height="4" rx="2"/>',
-  ball: '<circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c-7 6-7 16 0 22M16 5c7 6 7 16 0 22"/>',
-  stange: '<path d="M6 28V6M26 28V6M4 8h24M12 8v5M20 8v5"/>',
-};
 const schritte = [...document.querySelectorAll(".schritt")];
 let schritt = 0, wechselt = false;
 const blende = (element, von, nach, ms) => element.animate(
@@ -193,8 +192,8 @@ function zeigeStart() {
 }
 
 const knopf = (wert, inhalt) => `<button type="button" data-wert="${wert}">${inhalt}</button>`;
-$("f-fit").innerHTML = Object.entries(FITNESS).map(([w, f]) => knopf(w, f.name)).join("");
-$("f-geraete").innerHTML = Object.entries(NAMEN).map(([w, n]) => knopf(w, `<svg viewBox="0 0 32 32" aria-hidden="true">${BILDER[w]}</svg>${n}`)).join("");
+$("f-fit").innerHTML = Object.entries(FITNESS).map(([w, f]) => knopf(w, `<span>${f.name}<small>${f.beispiel}</small></span>`)).join("");
+$("f-geraete").innerHTML = Object.entries(NAMEN).map(([w, n]) => knopf(w, `<span>${n}</span>`)).join("");
 
 function waehle(id, setzen, weiter) {
   $(id).addEventListener("click", (e) => {
