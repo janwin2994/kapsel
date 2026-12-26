@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sportwürfel</title>
+<meta name="description" content="Zeit, Ort und Ausrüstung wählen, würfeln, bewegen.">
+<meta name="theme-color" content="#a63a28">
+<meta name="apple-mobile-web-app-title" content="Sportwürfel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sportwürfel</h1>
+    <p class="stand"><b id="punkte">0</b> <span>Punkte</span></p>
+    <p class="stand"><b id="serie">0</b> <span id="serie-wort">Tage Serie</span></p>
+  </header>
+
+  <form id="auswahl">
+    <fieldset>
+      <legend>Zeit</legend>
+      <div class="reihe">
+        <label><input type="radio" name="zeit" value="5"><span>5 Min.</span></label>
+        <label><input type="radio" name="zeit" value="10"><span>10 Min.</span></label>
+        <label><input type="radio" name="zeit" value="20"><span>20 Min.</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Ort</legend>
+      <div class="reihe">
+        <label><input type="radio" name="ort" value="drinnen"><span>Drinnen</span></label>
+        <label><input type="radio" name="ort" value="draussen"><span>Draußen</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Ausrüstung, falls vorhanden</legend>
+      <div class="reihe frei">
+        <label><input type="checkbox" name="ausruestung" value="matte"><span>Matte</span></label>
+        <label><input type="checkbox" name="ausruestung" value="springseil"><span>Springseil</span></label>
+        <label><input type="checkbox" name="ausruestung" value="ball"><span>Ball</span></label>
+        <label><input type="checkbox" name="ausruestung" value="hanteln"><span>Kurzhanteln</span></label>
+        <label><input type="checkbox" name="ausruestung" value="band"><span>Widerstandsband</span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="bahn">
+    <button id="wuerfel" type="button" aria-label="Würfeln">
+      <span class="sprung"><span class="neigung"><span class="koerper" id="koerper">
+        <span class="seite s1"><i></i></span>
+        <span class="seite s2"><i></i><i></i></span>
+        <span class="seite s3"><i></i><i></i><i></i></span>
+        <span class="seite s4"><i></i><i></i><i></i><i></i></span>
+        <span class="seite s5"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="seite s6"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </span></span></span>
+      <span class="schatten"></span>
+    </button>
+    <p id="hinweis">Tipp auf den Würfel</p>
+  </section>
+
+  <div aria-live="polite">
+    <article id="karte" hidden>
+      <p id="k-info"></p>
+      <h2 id="k-titel"></h2>
+      <p id="k-text"></p>
+      <div class="knoepfe">
+        <button id="geschafft" type="button"></button>
+        <button id="nochmal" type="button">Nochmal würfeln</button>
+      </div>
+    </article>
+    <p id="meldung" hidden></p>
+  </div>
+  <p class="fuss">Mach nur, was dir guttut. Bei Schmerzen oder Schwindel aufhören.</p>
+</main>
+<script src="challenges.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

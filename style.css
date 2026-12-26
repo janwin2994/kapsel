@@ -1,0 +1,125 @@
+/* Tartanbahn als Boden, Challenge als Startnummer */
+:root {
+  --bahn: #a63a28; --bahn-tief: #8c2d1e; --linie: rgb(255 255 255 / .3);
+  --tinte: #1d2430; --leise: #56606f; --papier: #fff; --gelb: #ffd23f; --rasen: #17613f;
+  --kante: 116px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bahn); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100dvh; color: #fff; background: var(--bahn);
+  font: 1rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main {
+  max-width: 30rem; margin: auto;
+  padding: calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+}
+h1, h2, p, fieldset { margin: 0; padding: 0; border: 0; }
+button, input { font: inherit; }
+button, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+header { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 14px; }
+h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; margin-right: auto; line-height: 1.3; }
+.stand { display: grid; text-align: right; line-height: 1.1; }
+.stand b { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stand span { font-size: .8rem; }
+.stand.neu b { animation: hopp .5s; }
+@keyframes hopp { 40% { transform: scale(1.3); color: var(--gelb); } }
+
+form { display: grid; gap: 10px; }
+legend { font-size: .875rem; padding: 0 0 4px; }
+.reihe { display: flex; gap: 8px; }
+.reihe label { flex: 1; position: relative; cursor: pointer; }
+.frei { flex-wrap: wrap; }
+.frei label { flex: 0 1 auto; }
+input { position: absolute; inset: 0; opacity: 0; margin: 0; }
+.reihe span {
+  display: grid; place-items: center; min-height: 44px; padding: 0 14px; white-space: nowrap;
+  border-radius: 8px; background: var(--bahn-tief); font-weight: 600;
+}
+input:checked + span { background: var(--gelb); color: var(--tinte); }
+input:focus-visible + span, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Bahnlinien und Würfel */
+.bahn {
+  position: relative; display: grid; justify-items: center; isolation: isolate;
+  margin: 0 -18px; padding: 6px 0 14px;
+}
+.bahn::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: repeating-radial-gradient(42px 25px at 50% 212px, transparent 0 calc(100% - 1.5px), var(--linie) calc(100% - 1px) 100%);
+  mask: linear-gradient(#000 45%, transparent);
+}
+@media (min-width: 500px) {
+  .bahn::before { mask: radial-gradient(closest-side, #000 50%, transparent); }
+}
+#wuerfel {
+  position: relative; width: 230px; height: 204px; padding: 0; border: 0; border-radius: 24px;
+  background: none; color: inherit; cursor: pointer; perspective: 800px;
+}
+#wuerfel > span, .neigung, .koerper, .seite { display: block; position: absolute; }
+.sprung, .neigung, .koerper { inset: 0; transform-style: preserve-3d; }
+.sprung { inset: calc(50% - var(--kante) / 2) calc(50% - var(--kante) / 2) !important; z-index: 1; }
+.neigung { transform: rotateX(-24deg) rotateY(-32deg); }
+.koerper { transition: transform 1.2s cubic-bezier(.2, .7, .25, 1); }
+.seite {
+  inset: 0; padding: 14px; background: var(--papier); border-radius: 14px; backface-visibility: hidden;
+  display: grid !important; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center;
+  box-shadow: inset 0 0 14px rgb(29 36 48 / .22);
+}
+.seite i { width: 20px; height: 20px; border-radius: 50%; background: var(--tinte); }
+.s1 { transform: translateZ(calc(var(--kante) / 2)); }
+.s6 { transform: rotateY(180deg) translateZ(calc(var(--kante) / 2)); }
+.s3 { transform: rotateY(90deg) translateZ(calc(var(--kante) / 2)); }
+.s4 { transform: rotateY(-90deg) translateZ(calc(var(--kante) / 2)); }
+.s2 { transform: rotateX(90deg) translateZ(calc(var(--kante) / 2)); }
+.s5 { transform: rotateX(-90deg) translateZ(calc(var(--kante) / 2)); }
+.s1 i { grid-area: 2 / 2; width: 28px; height: 28px; background: var(--bahn); }
+.s2 i:nth-child(1), .s3 i:nth-child(1), .s4 i:nth-child(1), .s5 i:nth-child(1), .s6 i:nth-child(1) { grid-area: 1 / 1; }
+.s2 i:nth-child(2), .s3 i:nth-child(2), .s4 i:nth-child(2), .s5 i:nth-child(2), .s6 i:nth-child(2) { grid-area: 3 / 3; }
+.s4 i:nth-child(3), .s5 i:nth-child(3), .s6 i:nth-child(3) { grid-area: 1 / 3; }
+.s4 i:nth-child(4), .s5 i:nth-child(4), .s6 i:nth-child(4) { grid-area: 3 / 1; }
+.s3 i:nth-child(3), .s5 i:nth-child(5) { grid-area: 2 / 2; }
+.s6 i:nth-child(5) { grid-area: 2 / 1; }
+.s6 i:nth-child(6) { grid-area: 2 / 3; }
+.schatten {
+  left: 50%; bottom: 8px; width: 150px; height: 26px; margin-left: -75px; border-radius: 50%;
+  background: rgb(60 12 4 / .55); filter: blur(9px);
+}
+#wuerfel:active .neigung { scale: .95; }
+.rollt .sprung { animation: sprung 1.2s; }
+.rollt .schatten { animation: schatten 1.2s; }
+@keyframes sprung {
+  0%, 55%, 82%, 100% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  26% { transform: translateY(-70px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  70% { transform: translateY(-20px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+}
+@keyframes schatten { 0%, 55%, 82%, 100% { opacity: 1; } 26% { opacity: .35; scale: .7; } 70% { opacity: .7; } }
+#hinweis { font-weight: 700; min-height: 1.45em; }
+
+/* Startnummer mit Löchern für Sicherheitsnadeln */
+#karte {
+  position: relative; padding: 22px 26px; border-radius: 10px; color: var(--tinte); scroll-margin: 14px;
+  --loch: radial-gradient(circle, var(--bahn-tief) 3.5px, transparent 4px);
+  background: var(--loch) left 6px top 6px, var(--loch) right 6px top 6px, var(--loch) left 6px bottom 6px, var(--loch) right 6px bottom 6px, var(--papier);
+  background-size: 12px 12px; background-repeat: no-repeat;
+}
+#karte.rein { animation: rein .35s ease-out; }
+@keyframes rein { from { transform: translateY(24px); opacity: 0; } }
+#k-info { color: var(--leise); font-size: .9rem; }
+h2 { font-size: 1.75rem; line-height: 1.15; font-weight: 800; letter-spacing: -.025em; margin: 2px 0 8px; overflow-wrap: break-word; }
+#k-text { font-size: 1.0625rem; }
+.knoepfe { display: grid; gap: 4px; margin-top: 16px; }
+.knoepfe button { min-height: 50px; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.knoepfe button:focus-visible { outline-color: var(--tinte); }
+#geschafft { background: var(--rasen); color: #fff; }
+#geschafft:disabled { background: #dcefe4; color: var(--rasen); cursor: default; }
+#nochmal { background: none; color: var(--tinte); }
+#meldung { margin-top: 12px; padding: 14px; border-radius: 8px; background: var(--bahn-tief); }
+.fuss { margin-top: 16px; font-size: .8rem; text-align: center; }
+
+@media (max-width: 359px) { .reihe span { padding: 0 9px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
