@@ -1,4 +1,4 @@
-# Sportwürfel
+# Kapsel
 
 Zeit wählen, Kugel gedrückt halten, Challenge machen. Fitness und Ausrüstung fragt die App beim ersten Start ab, ändern geht über das Symbol oben rechts.
 Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen nur im Browser.

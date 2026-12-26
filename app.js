@@ -9,7 +9,7 @@ const FITNESS = {
   2: { name: "Ab und zu aktiv", stufen: [1, 2, 3] },
   3: { name: "Regelmäßig im Training", stufen: [2, 3] },
 };
-const SPEICHER = "sportwuerfel";
+const SPEICHER = "kapsel";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Speicher ----------

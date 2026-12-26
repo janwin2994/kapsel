@@ -1,6 +1,6 @@
 // Holt immer zuerst die neueste Fassung aus dem Netz und nutzt offline die gespeicherte.
 // Nach Änderungen an der App muss hier nichts angepasst werden.
-const CACHE = "sportwuerfel";
+const CACHE = "kapsel";
 const DATEIEN = ["./", "style.css", "challenges.js", "kugel.js", "app.js", "manifest.webmanifest", "bilder/hintergrund.jpg",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
