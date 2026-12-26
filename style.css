@@ -89,6 +89,29 @@ h2:focus { outline: 0; }
 #fertig { width: 148px; }
 #fertig .scheibe { font-size: 1.4rem; }
 .lob #fertig .scheibe { font-size: 1.9rem; }
+.links { display: flex; justify-content: center; min-height: 46px; }
+.links button { display: none; }
+[data-zustand=start] #andere, [data-zustand=start] #ohne, [data-zustand=geschafft] #andere,
+[data-zustand=pause] #vonvorn, [data-zustand=pause] #beenden { display: block; }
+
+/* Laufender Timer: Die Scheibe wächst, die aktuelle Übung leuchtet, der Rest tritt zurück */
+#fertig, #fertig .scheibe { transition: width .5s, background-color .4s, transform .3s; }
+#t-status { font-size: 1.35rem; line-height: 1.25; text-wrap: balance; }
+#t-status:empty { display: none; }
+#fund[data-abschnitt]:not([data-abschnitt=gesamt]) #z-ablauf { display: none; }
+#z-liste li, #z-warm { transition: opacity .4s; }
+[data-abschnitt]:not([data-abschnitt=gesamt]) #z-liste li { opacity: .3; }
+[data-abschnitt] #z-liste li.gleich { opacity: .65; }
+[data-abschnitt] #z-liste li.aktiv { opacity: 1; }
+#z-warm.aktiv { color: var(--akzent); }
+[data-abschnitt] #fertig { width: 232px; }
+[data-abschnitt]:has(.viel) #fertig { width: 196px; }
+[data-zustand=laeuft] #fertig .scheibe { font-size: 5.2rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+[data-zustand=laeuft][data-abschnitt=gesamt] #fertig .scheibe, [data-zustand=laeuft] #fertig .scheibe:has(.lang) { font-size: 3.9rem; }
+[data-zustand=pause] #fertig .scheibe { font-size: 1.9rem; }
+[data-abschnitt=pause] #fertig .scheibe, [data-abschnitt=bereit] #fertig .scheibe { background: #d5d2cc; }
+[data-abschnitt=pause] #fertig .ring, [data-abschnitt=bereit] #fertig .ring { stroke: #d5d2cc; }
+
 .haupt { display: block; width: 100%; min-height: 54px; border-radius: 27px; background: var(--akzent); color: var(--tinte); font-size: 1.25rem; }
 .neben { min-height: 46px; padding: 0 20px; color: var(--leise); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--linie); }
 
@@ -122,10 +145,14 @@ h2:focus { outline: 0; }
   #fund { padding-top: calc(16px + env(safe-area-inset-top)); }
   .zahl { font-size: 3.2rem; } .pause .zahl { font-size: 2.2rem; } .wort, .wort.allein { font-size: 1.45rem; }
   #z-liste { margin: 16px 0 14px; row-gap: 5px; }
-  .fuss { padding-top: 12px; gap: 0; } #fertig { width: 116px; } #fertig .scheibe { font-size: 1.15rem; } .lob #fertig .scheibe { font-size: 1.5rem; }
+  .fuss { padding-top: 12px; gap: 0; } #fertig { width: 116px; } [data-abschnitt] #fertig, [data-abschnitt]:has(.viel) #fertig { width: 164px; }
+  #t-status { font-size: 1.15rem; }
+  [data-zustand=laeuft] #fertig .scheibe { font-size: 3.6rem; }
+  [data-zustand=laeuft][data-abschnitt=gesamt] #fertig .scheibe, [data-zustand=laeuft] #fertig .scheibe:has(.lang) { font-size: 2.8rem; }
+  #fertig .scheibe { font-size: 1.15rem; } .lob #fertig .scheibe { font-size: 1.5rem; }
 }
 @media (max-height: 620px) {
   h2 { font-size: 1.9rem; } .worte button { min-height: 46px; } #f-fit button { min-height: 66px; } .schritt > button { margin-top: 14px; }
-  #fund { font-size: 1rem; }
+  #fund { font-size: 1rem; } [data-abschnitt] #fertig, [data-abschnitt]:has(.viel) #fertig { width: 140px; }
 }
 @media (prefers-reduced-motion: reduce) { main, .scheibe, .hintergrund::before, .hintergrund::after, #einstieg * { transition: none !important; animation: none !important; } }

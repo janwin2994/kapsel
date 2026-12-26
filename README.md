@@ -15,6 +15,11 @@ Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen 
 5 Min. = 10, 10 Min. = 20, 20 Min. = 40 Punkte (Zeile `PUNKTE` in `app.js`).
 Haltedauer und Tempo der Übergänge stehen in `halten.js` (`HALTEN` und `TEMPO`).
 
+## Timer
+
+Die Zeiten stehen bei jeder Challenge unter `timer` in `challenges.js`, die Logik in `timer.js`.
+Pausieren mit einem Tipp auf die Scheibe. Die Töne sind stumm, wenn das Handy stumm geschaltet ist.
+
 ## Schrift
 
 Gidole, eine freie DIN-Schrift (SIL Open Font License, siehe `schrift/LICENSE.txt`).

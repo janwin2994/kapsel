@@ -6,7 +6,7 @@ const HALTEN = 1100; // so lange muss gehalten werden, in Millisekunden
 const TEMPO = { innehalten: 300, fahrt: 1400, zurueck: 900, lob: 1100 };
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function halteKnopf(knopf, { beiFertig, beiAbbruch }) {
+function halteKnopf(knopf, { beiFertig, beiAbbruch, darf = () => true }) {
   const ring = knopf.querySelector(".ring"), scheibe = knopf.querySelector(".scheibe");
   let start = 0, bild = 0, gesperrt = false;
 
@@ -18,7 +18,7 @@ function halteKnopf(knopf, { beiFertig, beiAbbruch }) {
     else fertig();
   }
   function los() {
-    if (bild || gesperrt) return;
+    if (bild || gesperrt || !darf()) return;
     start = performance.now();
     ring.style.transition = "none";
     knopf.classList.add("aktiv");
@@ -38,7 +38,7 @@ function halteKnopf(knopf, { beiFertig, beiAbbruch }) {
     beiAbbruch?.();
   }
   async function fertig() {
-    if (gesperrt) return;
+    if (gesperrt || !darf()) return;
     gesperrt = true;
     cancelAnimationFrame(bild);
     bild = 0;
@@ -59,8 +59,8 @@ function halteKnopf(knopf, { beiFertig, beiAbbruch }) {
   });
   for (const n of ["pointerup", "pointercancel", "blur"]) knopf.addEventListener(n, loslassen);
   const taste = (e) => e.key === " " || e.key === "Enter";
-  knopf.addEventListener("keydown", (e) => { if (taste(e)) { e.preventDefault(); if (!e.repeat) los(); } });
-  knopf.addEventListener("keyup", (e) => { if (taste(e)) { e.preventDefault(); loslassen(); } });
+  knopf.addEventListener("keydown", (e) => { if (taste(e) && darf()) { e.preventDefault(); if (!e.repeat) los(); } });
+  knopf.addEventListener("keyup", (e) => { if (taste(e) && darf()) { e.preventDefault(); loslassen(); } });
   // Vorlese-Programme können nicht halten und lösen nur einen Klick ohne Zeiger aus
   knopf.addEventListener("click", (e) => { if (e.detail === 0 && !bild) fertig(); });
   knopf.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -86,7 +86,7 @@ function zeileFuer(text) {
   } else {
     li.append(neu("wort allein", text));
   }
-  if (/\bPause$/.test(text)) li.classList.add("pause");
+  if (istPause(text)) li.classList.add("pause");
   return li;
 }
 
@@ -100,14 +100,14 @@ function fahrt(dauer, rueckwaerts) {
   return [
     knopf.animate([{ transform: `translate(${dx}px, ${y0 - y1}px) scale(${von.width / nach.width})` }, { transform: "none" }], zeit),
     element("fertig-text").animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], zeit),
-    element("andere").animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], zeit),
+    document.querySelector(".links").animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], zeit),
     blatt.animate([
       { opacity: 0, clipPath: `inset(0 -40px ${b.bottom - y0}px -40px)` }, { opacity: 1, offset: .35 },
       { opacity: 1, clipPath: `inset(0 -40px ${b.bottom - y1}px -40px)` }], zeit),
   ];
 }
 
-async function zettelAuf(c) {
+async function zettelAuf(c, uhrstand) {
   const geraet = c.ausruestung.map((a) => NAMEN[a]).join(" und ");
   element("z-info").textContent =
     `${c.zeit} Minuten${c.ort.includes("drinnen") ? "" : " draußen"}${geraet ? ", " + geraet : ""}`;
@@ -119,7 +119,7 @@ async function zettelAuf(c) {
   element("z-liste").classList.toggle("ohne-zahl", !zeilen.some((z) => z.querySelector(".zahl")));
   element("z-liste").classList.toggle("viel", zeilen.length > 3);
   element("z-ablauf").textContent = menge(c.ablauf);
-  element("fertig-text").textContent = "Geschafft";
+  timerNeu(c);
   element("fund").hidden = false;
   element("fund").scrollTop = 0;
   document.querySelector("main").inert = true;
@@ -127,6 +127,7 @@ async function zettelAuf(c) {
   const laufend = fahrt(TEMPO.fahrt, false);
   await Promise.all(laufend.map((a) => a.finished));
   laufend.forEach((a) => a.cancel());
+  if (uhrstand) timerWieder(uhrstand);
 }
 
 // lob: Texte, die nacheinander in der Scheibe erscheinen, zum Beispiel "+20" und "4 Tage"

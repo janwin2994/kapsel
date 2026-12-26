@@ -1,7 +1,7 @@
 // Holt immer zuerst die neueste Fassung aus dem Netz und nutzt offline die gespeicherte.
 // Nach Änderungen an der App muss hier nichts angepasst werden.
 const CACHE = "kapsel";
-const DATEIEN = ["./", "style.css", "challenges.js", "halten.js", "app.js", "manifest.webmanifest", "bilder/hintergrund.jpg", "schrift/gidole.woff2",
+const DATEIEN = ["./", "style.css", "challenges.js", "halten.js", "timer.js", "app.js", "manifest.webmanifest", "bilder/hintergrund.jpg", "schrift/gidole.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

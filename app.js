@@ -44,8 +44,14 @@ const alle = typeof CHALLENGES === "undefined" ? [] : CHALLENGES;
 const textOk = (t) => typeof t === "string" && t.trim() !== ""
   && (t.match(/\{[^{}]*\}/g) || []).every((m) => m.split("|").length === 3)
   && !/[{}]/.test(t.replace(/\{[^{}]*\}/g, ""));
+// Timer-Zeiten müssen in allen drei Fitnessstufen eine Zahl über 0 ergeben
+const zeitOk = (w) => w === undefined || (textOk(String(w)) && [1, 2, 3].every((s) => Number(menge(String(w), s)) > 0));
+const timerOk = (c) => c.timer === undefined || (typeof c.timer === "object" && c.timer !== null
+  && [c.timer.runden, c.timer.pause, c.timer.aufwaermen].every(zeitOk)
+  && (Array.isArray(c.timer.uebung) ? c.timer.uebung.length === c.uebungen.length && c.timer.uebung.every((w) => w !== undefined && zeitOk(w)) : zeitOk(c.timer.uebung)));
 const gueltig = alle.filter((c) => c && c.titel && PUNKTE[c.zeit]
   && Array.isArray(c.uebungen) && c.uebungen.length && [...c.uebungen, c.ablauf, c.aufwaermen ?? "-"].every(textOk)
+  && timerOk(c)
   && [1, 2, 3].includes(c.stufe)
   && Array.isArray(c.ort) && c.ort.length && c.ort.every((o) => ORTE.includes(o))
   && Array.isArray(c.ausruestung) && c.ausruestung.every((a) => NAMEN[a]));
@@ -58,8 +64,8 @@ if (!alle.length) {
 }
 
 // Setzt aus {6|10|15} den Wert ein, der zur Fitness passt
-function menge(text) {
-  return text.replace(/\{([^{}]*)\}/g, (_, werte) => werte.split("|")[(stand.auswahl.fitness || 2) - 1]);
+function menge(text, stufe = stand.auswahl.fitness || 2) {
+  return text.replace(/\{([^{}]*)\}/g, (_, werte) => werte.split("|")[stufe - 1]);
 }
 
 function passende() {
@@ -98,6 +104,7 @@ halteKnopf($("halten"), {
     const wahl = andere.length ? andere : topf;
     stand.aktuell = wahl[Math.floor(Math.random() * wahl.length)];
     stand.zuletzt = stand.aktuell.titel;
+    stand.uhr = null;
     stand.geuebt = true;
     speichern();
     $("halten").classList.remove("neu");
@@ -116,6 +123,7 @@ async function schliessen(geschafft) {
     stand.punkte += punkte;
   }
   stand.aktuell = null;
+  stand.uhr = null;
   speichern();
   const tage = serieJetzt();
   await zettelZu(geschafft ? [`+${punkte}`, tage === 1 ? "1 Tag" : `${tage} Tage`] : []);
@@ -123,7 +131,17 @@ async function schliessen(geschafft) {
   $("halten").focus({ preventScroll: true, focusVisible: false });
 }
 $("andere").addEventListener("click", () => schliessen(false));
+uhr.merken = (merk) => { stand.uhr = merk; speichern(); };
+$("fertig").addEventListener("click", () => {
+  if (zustand() === "start") timerStart();
+  else if (zustand() === "laeuft") timerAnhalten();
+  else if (zustand() === "pause") timerLaufen();
+});
+$("ohne").addEventListener("click", () => timerFertig(false));
+$("beenden").addEventListener("click", () => timerFertig(false));
+$("vonvorn").addEventListener("click", () => { stand.uhr = null; speichern(); timerNeu(uhr.c); });
 halteKnopf($("fertig"), {
+  darf: () => zustand() === "geschafft",
   beiAbbruch: () => erklaere("fertig-text", "Halten", "Geschafft"),
   beiFertig: () => schliessen(true),
 });
@@ -226,7 +244,7 @@ delete stand.erledigt;
 if (stand.eingerichtet) {
   zeigeStart();
   // Eine offene Challenge bleibt nach dem Neuladen sichtbar
-  if (stand.aktuell) zettelAuf(stand.aktuell);
+  if (stand.aktuell) zettelAuf(stand.aktuell, stand.uhr);
 } else {
   stand.aktuell = null;
   oeffneEinstieg(0);

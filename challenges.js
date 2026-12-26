@@ -9,6 +9,13 @@
     aufwaermen   kurzer Hinweis zum Aufwärmen, Zeile weglassen wenn nicht nötig
     uebungen     eine Zeile pro Übung
     ablauf       Runden, Pausen und Hinweise
+    timer        Zeiten in Sekunden. Ohne diese Zeile zählt die Gesamtzeit herunter.
+                   uebung      [30, 60] = eine Zeit pro Zeile in "uebungen",
+                               60 = gleiche Zeit für alle
+                   pause       Pause nach jeder Übung, falls sie nicht als Zeile dasteht
+                   runden      ohne diese Angabe läuft es, bis die Zeit um ist
+                   aufwaermen  Zeit für das Aufwärmen
+                 Mengen nach Fitness gehen auch hier: "{20|30|40}"
     zeit         5, 10 oder 20
     stufe        1 = leicht, 2 = mittel, 3 = fordernd
     ort          ["drinnen"], ["draussen"] oder ["drinnen", "draussen"]
@@ -42,6 +49,7 @@ const CHALLENGES = [
       "{40|30|20} Sekunden locker gehen",
     ],
     ablauf: "4 Runden.",
+    timer: { aufwaermen: 60, runden: 4, uebung: ["{20|30|40}", "{40|30|20}"] },
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -51,6 +59,7 @@ const CHALLENGES = [
       "{40|30|15} Sekunden Pause",
     ],
     ablauf: "5 Runden. Rücken an die Wand, Knie höchstens im rechten Winkel.",
+    timer: { runden: 5, uebung: ["{20|30|45}", "{40|30|15}"] },
     zeit: 5, stufe: 2, ort: ["drinnen"], ausruestung: [],
   },
   {
@@ -59,6 +68,7 @@ const CHALLENGES = [
       "{5|8|12} Liegestütze an der Tischkante",
     ],
     ablauf: "Jede volle Minute neu starten, 5 Runden. Der Tisch muss fest stehen.",
+    timer: { runden: 5, uebung: [60] },
     zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
@@ -68,6 +78,7 @@ const CHALLENGES = [
       "{45|35|20} Sekunden Pause",
     ],
     ablauf: "5 Runden. Körper gerade, Bauch fest. Der Tisch muss fest stehen.",
+    timer: { runden: 5, uebung: ["{15|25|40}", "{45|35|20}"] },
     zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
@@ -77,6 +88,7 @@ const CHALLENGES = [
       "{40|30|20} Sekunden Pause",
     ],
     ablauf: "5 Runden. Hände unter die Schultern, Knie abwechselnd zur Brust ziehen.",
+    timer: { runden: 5, uebung: ["{20|30|40}", "{40|30|20}"] },
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -85,6 +97,7 @@ const CHALLENGES = [
       "{5|8|12} Dips an Bank oder Stuhl",
     ],
     ablauf: "Jede volle Minute neu starten, 5 Runden. Nur so tief, wie es den Schultern guttut. Bank oder Stuhl müssen fest stehen.",
+    timer: { runden: 5, uebung: [60] },
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -94,6 +107,7 @@ const CHALLENGES = [
       "30 Sekunden rechts",
     ],
     ablauf: "5 Runden. {Halt dich fest, wenn du wackelst|Kreuz die Arme vor der Brust|Schließ die Augen, mit einer Wand in Reichweite}.",
+    timer: { runden: 5, uebung: [30, 30] },
     zeit: 5, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -106,6 +120,7 @@ const CHALLENGES = [
       "Fersen heben und senken",
     ],
     ablauf: "Je 1 Minute.",
+    timer: { runden: 1, uebung: 60 },
     zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
@@ -117,6 +132,7 @@ const CHALLENGES = [
       "2 Minuten tiefe Hocke",
     ],
     ablauf: "Halt dich in der Hocke gern irgendwo fest.",
+    timer: { runden: 1, uebung: [60, 60, 60, 120] },
     zeit: 5, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -129,6 +145,7 @@ const CHALLENGES = [
       "Arme ausschütteln",
     ],
     ablauf: "Je 1 Minute. Nur sanft, ohne am Kopf zu ziehen.",
+    timer: { runden: 1, uebung: 60 },
     zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
@@ -139,6 +156,7 @@ const CHALLENGES = [
       "Locker zurückgehen",
     ],
     ablauf: "3 Minuten im Wechsel. Werde von Lauf zu Lauf schneller.",
+    timer: { aufwaermen: 120 },
     zeit: 5, stufe: 3, ort: ["draussen"], ausruestung: [],
   },
   {
@@ -148,6 +166,7 @@ const CHALLENGES = [
       "1 Minute Aufstiege, rechts zuerst",
     ],
     ablauf: "5 Minuten im Wechsel, {ganz ruhig|gleichmäßig|zügig}. Bank oder Stufe müssen fest stehen.",
+    timer: { uebung: [60, 60] },
     zeit: 5, stufe: 1, ort: ["draussen"], ausruestung: [],
   },
 
@@ -155,9 +174,14 @@ const CHALLENGES = [
   {
     titel: "Plank-Pyramide",
     uebungen: [
-      "Unterarmstütz: {10, 20, 30, 20, 10|20, 30, 40, 30, 20|30, 45, 60, 45, 30} Sekunden",
+      "{10|20|30} Sekunden Unterarmstütz",
+      "{20|30|45} Sekunden Unterarmstütz",
+      "{30|40|60} Sekunden Unterarmstütz",
+      "{20|30|45} Sekunden Unterarmstütz",
+      "{10|20|30} Sekunden Unterarmstütz",
     ],
     ablauf: "Dazwischen {40|30|20} Sekunden Pause.",
+    timer: { runden: 1, uebung: ["{10|20|30}", "{20|30|45}", "{30|40|60}", "{20|30|45}", "{10|20|30}"], pause: "{40|30|20}" },
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["matte"],
   },
   {
@@ -168,6 +192,7 @@ const CHALLENGES = [
       "{40|30|20} Sekunden Pause",
     ],
     ablauf: "4 Runden.",
+    timer: { aufwaermen: 60, runden: 4, uebung: ["{20|30|40}", "{40|30|20}"] },
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["springseil"],
   },
   {
@@ -194,6 +219,7 @@ const CHALLENGES = [
       "{50|40|20} Sekunden Pause",
     ],
     ablauf: "5 Runden. {Die Füße dürfen am Boden bleiben|Zieh die Schultern leicht nach unten|Zieh die Schultern leicht nach unten}.",
+    timer: { runden: 5, uebung: ["{10|20|40}", "{50|40|20}"] },
     zeit: 5, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: ["stange"],
   },
   {
@@ -213,6 +239,7 @@ const CHALLENGES = [
       "Gerade Minute: {4|6|10} Liegestütze",
     ],
     ablauf: "10 Minuten. Der Rest jeder Minute ist Pause. Liegestütze gehen auch auf den Knien.",
+    timer: { runden: 5, uebung: [60, 60] },
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -233,6 +260,7 @@ const CHALLENGES = [
       "Arme kreisen, Bauch fest",
     ],
     ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 2 Runden.",
+    timer: { runden: 2, uebung: "{30|40|45}", pause: "{30|20|15}" },
     zeit: 10, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -242,6 +270,7 @@ const CHALLENGES = [
       "{60|30|20} Sekunden Pause",
     ],
     ablauf: "{5|4|3} Runden. Hände oben, locker auf den Fußballen.",
+    timer: { runden: "{5|4|3}", uebung: ["{60|120|180}", "{60|30|20}"] },
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -262,6 +291,7 @@ const CHALLENGES = [
       "Knieheben",
     ],
     ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 2 Runden, ganz ohne Springen.",
+    timer: { runden: 2, uebung: "{30|40|45}", pause: "{30|20|15}" },
     zeit: 10, stufe: 2, ort: ["drinnen"], ausruestung: [],
   },
   {
@@ -280,6 +310,7 @@ const CHALLENGES = [
       "{1 Minute|2 Minuten|1 Minute} zügig gehen",
     ],
     ablauf: "{5|2|2} Runden.",
+    timer: { runden: "{5|2|2}", uebung: ["{60|180|240}", "{60|120|60}"] },
     zeit: 10, stufe: 1, ort: ["draussen"], ausruestung: [],
   },
   {
@@ -313,6 +344,7 @@ const CHALLENGES = [
       "Seitstütz rechts",
     ],
     ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 2 Runden.",
+    timer: { runden: 2, uebung: "{30|40|45}", pause: "{30|20|15}" },
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["matte"],
   },
   {
@@ -330,6 +362,7 @@ const CHALLENGES = [
       "{200|300|500} Seilsprünge",
     ],
     ablauf: "Teil sie dir frei ein. Du hast 9 Minuten.",
+    timer: { aufwaermen: 60 },
     zeit: 10, stufe: 3, ort: ["drinnen", "draussen"], ausruestung: ["springseil"],
   },
   {
@@ -349,6 +382,7 @@ const CHALLENGES = [
       "90 Sekunden Pause",
     ],
     ablauf: "9 Minuten im Wechsel. Start oben an der Stange, hoch kommst du mit einem Sprung oder von einer Bank.",
+    timer: { aufwaermen: 60 },
     zeit: 10, stufe: 3, ort: ["drinnen", "draussen"], ausruestung: ["stange"],
   },
   {
@@ -377,6 +411,7 @@ const CHALLENGES = [
       "Im Slalom um 5 Gegenstände dribbeln",
     ],
     ablauf: "10 Minuten mit Hand oder Fuß. Wechsle jede Minute die Seite.",
+    timer: { runden: 10, uebung: [60] },
     zeit: 10, stufe: 1, ort: ["draussen"], ausruestung: ["ball"],
   },
   {
@@ -386,6 +421,7 @@ const CHALLENGES = [
       "{40|30|20} Sekunden Pause",
     ],
     ablauf: "10 Runden. Im Sitzen, leicht zurückgelehnt, Rücken gerade.",
+    timer: { runden: 10, uebung: ["{20|30|40}", "{40|30|20}"] },
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["ball", "matte"],
   },
 
@@ -401,6 +437,7 @@ const CHALLENGES = [
       "Hampelmänner",
     ],
     ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 4 Runden.",
+    timer: { runden: 4, uebung: "{30|40|45}", pause: "{30|20|15}" },
     zeit: 20, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
@@ -433,6 +470,7 @@ const CHALLENGES = [
       "1 Minute Knie hoch",
     ],
     ablauf: "5 Runden, zum Beispiel bei einer Serie.",
+    timer: { runden: 5, uebung: [180, 60] },
     zeit: 20, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
@@ -446,14 +484,17 @@ const CHALLENGES = [
       "Füße",
     ],
     ablauf: "Je gut 3 Minuten kreisen und sanft dehnen.",
+    timer: { runden: 1, uebung: 200 },
     zeit: 20, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Lockerer Dauerlauf",
     uebungen: [
-      "{2 Minuten laufen, 2 Minuten gehen|20 Minuten locker laufen|15 Minuten locker laufen, 5 Minuten zügiger}",
+      "{2 Minuten locker laufen|10 Minuten locker hin|15 Minuten locker laufen}",
+      "{2 Minuten gehen|10 Minuten locker zurück|5 Minuten zügiger laufen}",
     ],
     ablauf: "{5 Runden. ||}Beim lockeren Laufen solltest du dich noch unterhalten können.",
+    timer: { runden: "{5|1|1}", uebung: ["{120|600|900}", "{120|600|300}"] },
     zeit: 20, stufe: 2, ort: ["draussen"], ausruestung: [],
   },
   {
@@ -468,10 +509,11 @@ const CHALLENGES = [
     titel: "Hügel-Runde",
     aufwaermen: "4 Minuten locker einlaufen",
     uebungen: [
-      "Zügig den Hügel hoch",
-      "Locker wieder runter",
+      "12 Minuten Hügel, zügig hoch und locker runter",
+      "4 Minuten gemütlich gehen",
     ],
-    ablauf: "12 Minuten im Wechsel, danach 4 Minuten gemütlich gehen.",
+    ablauf: "Such dir eine Steigung, die du in etwa einer Minute hochkommst.",
+    timer: { aufwaermen: 240, runden: 1, uebung: [720, 240] },
     zeit: 20, stufe: 3, ort: ["draussen"], ausruestung: [],
   },
 
@@ -485,6 +527,7 @@ const CHALLENGES = [
       "Ruhig liegen und atmen",
     ],
     ablauf: "Je 5 Minuten.",
+    timer: { runden: 1, uebung: 300 },
     zeit: 20, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: ["matte"],
   },
   {
