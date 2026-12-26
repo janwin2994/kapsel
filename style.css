@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   --grund: #19191b; --hoeher: rgb(28 28 30 / .68); --linie: rgb(255 255 255 / .22);
-  --text: #f4f2ee; --leise: #cbcacc; --akzent: #f2a27e;
+  --text: #f4f2ee; --leise: #cbcacc; --akzent: #e6a04b;
   --papier: #f5f1e9; --tinte: #1f1f21; --tinte-leise: #636266;
   --abdunkeln: .42; /* wie stark das Hintergrundbild abgedunkelt wird: 0 = gar nicht, 1 = schwarz */
 }

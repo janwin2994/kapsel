@@ -4,7 +4,7 @@
 const HALTEN = 1100; // so lange muss gehalten werden, in Millisekunden
 // Dauer der Übergänge in Millisekunden
 const TEMPO = { fallen: 1100, aufsteigen: 1000, oeffnen: 900, schliessen: 600, verschwinden: 700 };
-const FARBEN = ["#f2a27e", "#f3d38a", "#e77f73", "#f3ead6", "#cfa3a8"];
+const FARBEN = ["#e6a04b", "#a9602f", "#d8d3c9", "#85827e", "#f1d3a0"]; // Laterne, Rost, heller Beton, Beton, warmes Licht
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function kapselBild(r, farbe) {
