@@ -7,6 +7,7 @@ Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen 
 
 1. `challenges.js` auf GitHub öffnen und auf den Stift klicken.
 2. Einen Block von `{` bis `},` ändern oder kopieren. Die Felder sind oben in der Datei erklärt.
+   `{6|10|15} Kniebeugen` zeigt je nach Fitness 6, 10 oder 15 an.
 3. **Commit changes** klicken. Nach wenigen Minuten ist die Änderung online.
 
 ## Punkte und Serie

@@ -70,7 +70,10 @@ header { display: flex; align-items: center; justify-content: space-between; min
 h2 { font-size: 1.6rem; line-height: 1.2; text-wrap: balance; letter-spacing: -.01em; }
 h2:focus { outline: 0; }
 #z-titel { margin: 4px 0 10px; }
-#z-text { text-wrap: pretty; }
+#z-warm { margin-bottom: 12px; font-size: .95rem; color: var(--tinte-leise); text-wrap: balance; }
+#z-liste { list-style: none; margin: 0 0 14px; padding: 12px 0; border: solid rgb(31 31 33 / .14); border-width: 1px 0; font-size: 1.12rem; font-weight: 500; line-height: 1.35; }
+#z-liste li { padding: 5px 0; text-wrap: balance; }
+#z-ablauf { font-size: .95rem; text-wrap: pretty; }
 .haupt { display: block; width: 100%; min-height: 50px; border-radius: 25px; background: var(--akzent); color: var(--tinte); font-weight: 500; }
 #zettel .haupt { margin-top: 20px; background: var(--tinte); color: var(--papier); }
 .neben { min-height: 46px; padding: 0 20px; color: var(--leise); }
@@ -96,11 +99,10 @@ h2:focus { outline: 0; }
 .zeilen button { min-height: 72px; padding: 0 20px; text-align: left; font-size: 1.15rem; }
 .kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 22px; }
 .kacheln button { min-height: 100px; display: grid; place-content: center; justify-items: center; gap: 8px; }
-.kacheln button:last-child { grid-column: 1 / -1; min-height: 84px; }
 .kacheln svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #einstieg [aria-pressed=true] { border-color: var(--akzent); color: var(--akzent); }
 .unten-buendig p { margin-bottom: 28px !important; }
 
 @media (max-width: 350px) { .kacheln button { font-size: .9rem; } }
-@media (max-height: 620px) { .schritt h2 { margin-top: 12px; font-size: 1.7rem; } .kacheln button, .kacheln button:last-child { min-height: 76px; } }
+@media (max-height: 620px) { .schritt h2 { margin-top: 12px; font-size: 1.7rem; } .kacheln button { min-height: 76px; } }
 @media (prefers-reduced-motion: reduce) { main, .scheibe, .hintergrund::before, .hintergrund::after, #einstieg * { transition: none !important; animation: none !important; } }

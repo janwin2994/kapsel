@@ -6,14 +6,20 @@
   Neue Challenge: einen Block von { bis }, kopieren und anpassen.
 
     titel        kurzer Name (jeder Name nur einmal)
-    text         Anleitung
+    aufwaermen   kurzer Hinweis zum Aufwärmen, Zeile weglassen wenn nicht nötig
+    uebungen     eine Zeile pro Übung
+    ablauf       Runden, Pausen und Hinweise
     zeit         5, 10 oder 20
     stufe        1 = leicht, 2 = mittel, 3 = fordernd
     ort          ["drinnen"], ["draussen"] oder ["drinnen", "draussen"]
                  Nur ["draussen"] zeigt auf dem Zettel den Zusatz "draußen"
     ausruestung  [] = nichts nötig, sonst zum Beispiel ["matte"]
-                 Möglich: "matte", "springseil", "hanteln", "band", "ball"
+                 Möglich: "matte", "springseil", "hanteln", "band", "ball", "stange"
                  Stehen mehrere drin, werden alle gebraucht.
+
+  Mengen nach Fitness: {6|10|15} Kniebeugen
+    6 = fängt gerade an, 10 = ab und zu aktiv, 15 = regelmäßig im Training.
+    Es müssen immer genau drei Werte sein. Ohne Klammern gilt der Text für alle.
 
   Achte auf die Kommas am Zeilenende und auf die geraden "Anführungszeichen".
 */
@@ -22,212 +28,520 @@ const CHALLENGES = [
   // ---------- 5 Minuten, ohne Ausrüstung ----------
   {
     titel: "Kniebeugen-Leiter",
-    text: "Mach 2 Kniebeugen, dann 4, dann 6 und so weiter. Zwischen den Stufen atmest du dreimal tief durch. Wie hoch kommst du in 5 Minuten?",
+    uebungen: [
+      "2 Kniebeugen, dann 4, dann 6 …",
+    ],
+    ablauf: "Zwischen den Stufen {5|3|2} tiefe Atemzüge. Wie weit kommst du in 5 Minuten?",
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Hampelmann-Minuten",
-    text: "30 Sekunden Hampelmänner, 30 Sekunden locker gehen. 5 Runden.",
+    aufwaermen: "1 Minute Fußgelenke und Schultern kreisen",
+    uebungen: [
+      "{20|30|40} Sekunden Hampelmänner",
+      "{40|30|20} Sekunden locker gehen",
+    ],
+    ablauf: "4 Runden.",
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Wandsitz",
-    text: "Rücken an die Wand, Knie im rechten Winkel. 30 Sekunden halten, 30 Sekunden Pause. 5 Runden.",
+    uebungen: [
+      "{20|30|45} Sekunden Wandsitz",
+      "{40|30|15} Sekunden Pause",
+    ],
+    ablauf: "5 Runden. Rücken an die Wand, Knie höchstens im rechten Winkel.",
     zeit: 5, stufe: 2, ort: ["drinnen"], ausruestung: [],
   },
   {
     titel: "Liegestütze am Tisch",
-    text: "Hände auf eine stabile Tischkante, Körper gerade. 8 Liegestütze, dann bis zur nächsten vollen Minute Pause. 5 Runden.",
+    uebungen: [
+      "{5|8|12} Liegestütze an der Tischkante",
+    ],
+    ablauf: "Jede volle Minute neu starten, 5 Runden. Der Tisch muss fest stehen.",
     zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
+    titel: "Plank am Tisch",
+    uebungen: [
+      "{15|25|40} Sekunden Unterarmstütz an der Tischkante",
+      "{45|35|20} Sekunden Pause",
+    ],
+    ablauf: "5 Runden. Körper gerade, Bauch fest. Der Tisch muss fest stehen.",
+    zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
+  },
+  {
+    titel: "Bergsteiger",
+    uebungen: [
+      "{20|30|40} Sekunden Bergsteiger",
+      "{40|30|20} Sekunden Pause",
+    ],
+    ablauf: "5 Runden. Hände unter die Schultern, Knie abwechselnd zur Brust ziehen.",
+    zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
+  },
+  {
+    titel: "Dips an der Bank",
+    uebungen: [
+      "{5|8|12} Dips an Bank oder Stuhl",
+    ],
+    ablauf: "Jede volle Minute neu starten, 5 Runden. Nur so tief, wie es den Schultern guttut. Bank oder Stuhl müssen fest stehen.",
+    zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
+  },
+  {
     titel: "Einbein-Balance",
-    text: "Steh 30 Sekunden auf dem linken Bein, dann 30 Sekunden auf dem rechten. 5 Runden. Zu leicht? Schließ die Augen.",
+    uebungen: [
+      "30 Sekunden links",
+      "30 Sekunden rechts",
+    ],
+    ablauf: "5 Runden. {Halt dich fest, wenn du wackelst|Kreuz die Arme vor der Brust|Schließ die Augen, mit einer Wand in Reichweite}.",
     zeit: 5, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
+    titel: "Schreibtisch-Pause",
+    uebungen: [
+      "Aufstehen und lang strecken",
+      "Schultern kreisen",
+      "Oberkörper drehen",
+      "Handgelenke dehnen",
+      "Fersen heben und senken",
+    ],
+    ablauf: "Je 1 Minute.",
+    zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
+  },
+  {
+    titel: "Hüfte öffnen",
+    uebungen: [
+      "1 Minute Hüfte kreisen",
+      "1 Minute tiefer Ausfallschritt links",
+      "1 Minute tiefer Ausfallschritt rechts",
+      "2 Minuten tiefe Hocke",
+    ],
+    ablauf: "Halt dich in der Hocke gern irgendwo fest.",
+    zeit: 5, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
+  },
+  {
+    titel: "Nacken und Schultern",
+    uebungen: [
+      "Schultern kreisen",
+      "Kopf sanft nach links neigen",
+      "Kopf sanft nach rechts neigen",
+      "Brust am Türrahmen dehnen",
+      "Arme ausschütteln",
+    ],
+    ablauf: "Je 1 Minute. Nur sanft, ohne am Kopf zu ziehen.",
+    zeit: 5, stufe: 1, ort: ["drinnen"], ausruestung: [],
+  },
+  {
     titel: "Laternen-Sprint",
-    text: "Such dir zwei Punkte mit etwa 30 Metern Abstand. Schnell hin, locker zurückgehen. Wiederhole das 5 Minuten lang.",
+    aufwaermen: "2 Minuten locker traben",
+    uebungen: [
+      "{20|30|40} Meter schnell laufen",
+      "Locker zurückgehen",
+    ],
+    ablauf: "3 Minuten im Wechsel. Werde von Lauf zu Lauf schneller.",
     zeit: 5, stufe: 3, ort: ["draussen"], ausruestung: [],
   },
   {
     titel: "Bank-Aufstieg",
-    text: "Steig auf eine stabile Bank oder Stufe und wieder herunter. Wechsle jede Minute das führende Bein. 5 Minuten im ruhigen Tempo.",
+    uebungen: [
+      "1 Minute Aufstiege, links zuerst",
+      "1 Minute Aufstiege, rechts zuerst",
+    ],
+    ablauf: "5 Minuten im Wechsel, {ganz ruhig|gleichmäßig|zügig}. Bank oder Stufe müssen fest stehen.",
     zeit: 5, stufe: 1, ort: ["draussen"], ausruestung: [],
   },
 
   // ---------- 5 Minuten, mit Ausrüstung ----------
   {
     titel: "Plank-Pyramide",
-    text: "Halte den Unterarmstütz 20, 30, 40, 30 und 20 Sekunden. Dazwischen jeweils 30 Sekunden Pause.",
+    uebungen: [
+      "Unterarmstütz: {10, 20, 30, 20, 10|20, 30, 40, 30, 20|30, 45, 60, 45, 30} Sekunden",
+    ],
+    ablauf: "Dazwischen {40|30|20} Sekunden Pause.",
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["matte"],
   },
   {
     titel: "Seilspring-Intervalle",
-    text: "30 Sekunden Seilspringen, 30 Sekunden Pause. 5 Runden. Zähl deine Sprünge in der letzten Runde.",
+    aufwaermen: "1 Minute Fußgelenke kreisen und locker federn",
+    uebungen: [
+      "{20|30|40} Sekunden Seilspringen",
+      "{40|30|20} Sekunden Pause",
+    ],
+    ablauf: "4 Runden.",
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["springseil"],
   },
   {
     titel: "Bizeps-Countdown",
-    text: "10 Curls, dann 9, dann 8 bis hinunter zu 1. Beweg die Hanteln langsam und ohne Schwung.",
+    uebungen: [
+      "{8|10|12} Curls, dann immer einer weniger",
+    ],
+    ablauf: "Zwischen den Sätzen kurz absetzen. Langsam und ohne Schwung.",
     zeit: 5, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["hanteln"],
   },
   {
     titel: "Band-Rudern",
-    text: "Setz dich hin und leg das Band um die Füße. Zieh die Ellbogen eng nach hinten. 12 Wiederholungen, 30 Sekunden Pause, bis 5 Minuten um sind.",
+    uebungen: [
+      "{10|12|15}-mal rudern",
+      "30 Sekunden Pause",
+    ],
+    ablauf: "5 Minuten lang. Im Sitzen, Band um die Füße, Ellbogen eng am Körper.",
     zeit: 5, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: ["band"],
   },
   {
+    titel: "Aushängen",
+    uebungen: [
+      "{10|20|40} Sekunden an der Stange hängen",
+      "{50|40|20} Sekunden Pause",
+    ],
+    ablauf: "5 Runden. {Die Füße dürfen am Boden bleiben|Zieh die Schultern leicht nach unten|Zieh die Schultern leicht nach unten}.",
+    zeit: 5, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: ["stange"],
+  },
+  {
     titel: "Ball in der Luft",
-    text: "Halte den Ball mit Fuß, Knie oder Händen in der Luft. Wie viele Berührungen schaffst du am Stück? Du hast 5 Minuten.",
+    uebungen: [
+      "Ball mit Fuß, Knie oder Hand hochhalten",
+    ],
+    ablauf: "5 Minuten. Wie viele Berührungen schaffst du am Stück?",
     zeit: 5, stufe: 1, ort: ["draussen"], ausruestung: ["ball"],
   },
 
   // ---------- 10 Minuten, ohne Ausrüstung ----------
   {
     titel: "Jede Minute neu",
-    text: "Mach in ungeraden Minuten 10 Kniebeugen und in geraden 6 Liegestütze, gern auf den Knien. Der Rest der Minute ist Pause. 10 Minuten.",
-    zeit: 10, stufe: 3, ort: ["drinnen", "draussen"], ausruestung: [],
+    uebungen: [
+      "Ungerade Minute: {6|10|15} Kniebeugen",
+      "Gerade Minute: {4|6|10} Liegestütze",
+    ],
+    ablauf: "10 Minuten. Der Rest jeder Minute ist Pause. Liegestütze gehen auch auf den Knien.",
+    zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
+  },
+  {
+    titel: "Liegestütz-Leiter",
+    uebungen: [
+      "1 Liegestütz, dann 2, dann 3 …",
+    ],
+    ablauf: "Nach {3|5|8} wieder von vorn. Dazwischen {20|15|10} Sekunden Pause. 10 Minuten lang, gern auf den Knien.",
+    zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
+  },
+  {
+    titel: "Rumpf im Stehen",
+    uebungen: [
+      "Knie zum anderen Ellbogen",
+      "Seitlich beugen",
+      "Oberkörper drehen",
+      "Knie hoch im Marsch",
+      "Arme kreisen, Bauch fest",
+    ],
+    ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 2 Runden.",
+    zeit: 10, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Schattenboxen",
-    text: "2 Minuten boxen, 30 Sekunden Pause. 4 Runden. Bleib auf den Fußballen und halt die Hände oben.",
+    uebungen: [
+      "{1 Minute|2 Minuten|3 Minuten} boxen",
+      "{60|30|20} Sekunden Pause",
+    ],
+    ablauf: "{5|4|3} Runden. Hände oben, locker auf den Fußballen.",
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Drei-Lieder-Tanz",
-    text: "Mach drei Lieder an, die dich mitreißen, und tanz sie komplett durch. Stillstehen gilt nicht.",
+    uebungen: [
+      "3 Lieder durchtanzen",
+    ],
+    ablauf: "Stillstehen gilt nicht.",
     zeit: 10, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
     titel: "Leiser Zirkel",
-    text: "Je 40 Sekunden, dann 20 Sekunden Pause: Kniebeugen, Ausfallschritte, Wandsitz, Wadenheben, Knieheben. 2 Runden, ganz ohne Springen.",
+    uebungen: [
+      "Kniebeugen",
+      "Ausfallschritte",
+      "Wandsitz",
+      "Wadenheben",
+      "Knieheben",
+    ],
+    ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 2 Runden, ganz ohne Springen.",
     zeit: 10, stufe: 2, ort: ["drinnen"], ausruestung: [],
   },
   {
     titel: "Treppen-Zehner",
-    text: "Geh eine Treppe zügig hoch und langsam wieder runter, 10 Minuten lang. Nutz das Geländer, wenn du müde wirst.",
+    uebungen: [
+      "Zügig die Treppe hoch",
+      "Langsam wieder runter",
+    ],
+    ablauf: "10 Minuten, {mit Pause nach jedem Mal|möglichst ohne Pause|jedes zweite Mal zwei Stufen auf einmal}. Hand ans Geländer.",
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Minuten-Wechsel",
-    text: "1 Minute locker laufen, 1 Minute zügig gehen. 5 Durchgänge.",
+    uebungen: [
+      "{1 Minute|3 Minuten|4 Minuten} locker laufen",
+      "{1 Minute|2 Minuten|1 Minute} zügig gehen",
+    ],
+    ablauf: "{5|2|2} Runden.",
     zeit: 10, stufe: 1, ort: ["draussen"], ausruestung: [],
   },
   {
     titel: "Ausfallschritt-Weg",
-    text: "20 Ausfallschritte vorwärts, dann 1 Minute gehen. Wiederhole das, bis 10 Minuten um sind.",
+    uebungen: [
+      "{10|16|24} Ausfallschritte vorwärts",
+      "1 Minute gehen",
+    ],
+    ablauf: "10 Minuten im Wechsel.",
     zeit: 10, stufe: 3, ort: ["draussen"], ausruestung: [],
   },
   {
     titel: "Parkbank-Zirkel",
-    text: "10 Aufstiege, 10 Liegestütze an der Lehne, 10-mal hinsetzen und aufstehen. So viele Runden wie möglich in 10 Minuten, an einer stabilen Bank.",
-    zeit: 10, stufe: 3, ort: ["draussen"], ausruestung: [],
+    uebungen: [
+      "{6|10|15} Aufstiege",
+      "{5|10|15} Liegestütze an der Lehne",
+      "{6|10|15}-mal hinsetzen und aufstehen",
+    ],
+    ablauf: "So viele Runden wie möglich in 10 Minuten. Die Bank muss fest stehen.",
+    zeit: 10, stufe: 2, ort: ["draussen"], ausruestung: [],
   },
 
   // ---------- 10 Minuten, mit Ausrüstung ----------
   {
     titel: "Rumpf-Runde",
-    text: "Je 40 Sekunden, dann 20 Sekunden Pause: Unterarmstütz, Käfer, Schulterbrücke, Seitstütz links, Seitstütz rechts. 2 Runden.",
+    uebungen: [
+      "Unterarmstütz",
+      "Käfer",
+      "Schulterbrücke",
+      "Seitstütz links",
+      "Seitstütz rechts",
+    ],
+    ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 2 Runden.",
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["matte"],
   },
   {
     titel: "Sonnengrüße",
-    text: "10 Minuten Sonnengrüße in deinem Atemtempo. Beginne langsam und wechsle jedes Mal das vordere Bein.",
+    uebungen: [
+      "Sonnengrüße im Atemtempo",
+    ],
+    ablauf: "10 Minuten. Beginn langsam und wechsle jedes Mal das vordere Bein.",
     zeit: 10, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: ["matte"],
   },
   {
-    titel: "500 Sprünge",
-    text: "Schaffst du 500 Seilsprünge in 10 Minuten? Teil sie dir ein, zum Beispiel in 10 Sätze zu je 50.",
+    titel: "Sprung-Konto",
+    aufwaermen: "1 Minute locker federn",
+    uebungen: [
+      "{200|300|500} Seilsprünge",
+    ],
+    ablauf: "Teil sie dir frei ein. Du hast 9 Minuten.",
     zeit: 10, stufe: 3, ort: ["drinnen", "draussen"], ausruestung: ["springseil"],
   },
   {
+    titel: "Knieheben im Hang",
+    uebungen: [
+      "{4|8|12}-mal Knie zur Brust heben",
+      "1 Minute Pause",
+    ],
+    ablauf: "10 Minuten im Wechsel. Langsam und ohne Schwung.",
+    zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["stange"],
+  },
+  {
+    titel: "Klimmzug rückwärts",
+    aufwaermen: "1 Minute Schultern kreisen, kurz aushängen",
+    uebungen: [
+      "{2|3|5}-mal langsam ablassen, je {3|4|5} Sekunden",
+      "90 Sekunden Pause",
+    ],
+    ablauf: "9 Minuten im Wechsel. Start oben an der Stange, hoch kommst du mit einem Sprung oder von einer Bank.",
+    zeit: 10, stufe: 3, ort: ["drinnen", "draussen"], ausruestung: ["stange"],
+  },
+  {
     titel: "Hantel-Trio",
-    text: "10 Kniebeugen mit Hanteln, 10-mal vorgebeugtes Rudern, 8-mal Schulterdrücken. 1 Minute Pause. Wiederhole das 10 Minuten lang.",
+    uebungen: [
+      "{8|10|12} Kniebeugen mit Hanteln",
+      "{8|10|12}-mal vorgebeugt rudern",
+      "{6|8|10}-mal Schulterdrücken",
+    ],
+    ablauf: "1 Minute Pause, dann von vorn. 10 Minuten lang.",
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["hanteln"],
   },
   {
     titel: "Band-Beine",
-    text: "Band über die Knie: 10 Seitschritte nach links, 10 nach rechts, 12 Kniebeugen. 45 Sekunden Pause. Wiederhole das 10 Minuten lang.",
+    uebungen: [
+      "{8|10|15} Seitschritte nach links",
+      "{8|10|15} Seitschritte nach rechts",
+      "{8|12|15} Kniebeugen",
+    ],
+    ablauf: "Band über den Knien. 45 Sekunden Pause, dann von vorn. 10 Minuten lang.",
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["band"],
   },
   {
     titel: "Dribbel-Slalom",
-    text: "Leg 5 Gegenstände in eine Reihe und dribble im Slalom hindurch, mit Hand oder Fuß. Nach jeder Minute wechselst du die Seite.",
+    uebungen: [
+      "Im Slalom um 5 Gegenstände dribbeln",
+    ],
+    ablauf: "10 Minuten mit Hand oder Fuß. Wechsle jede Minute die Seite.",
     zeit: 10, stufe: 1, ort: ["draussen"], ausruestung: ["ball"],
   },
   {
     titel: "Ball-Rumpfdrehen",
-    text: "Sitz auf der Matte, Oberkörper leicht zurückgelehnt. Führ den Ball 30 Sekunden von Seite zu Seite, dann 30 Sekunden Pause. 10 Runden.",
+    uebungen: [
+      "{20|30|40} Sekunden Ball von Seite zu Seite führen",
+      "{40|30|20} Sekunden Pause",
+    ],
+    ablauf: "10 Runden. Im Sitzen, leicht zurückgelehnt, Rücken gerade.",
     zeit: 10, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["ball", "matte"],
   },
 
   // ---------- 20 Minuten, ohne Ausrüstung ----------
   {
     titel: "Großer Zirkel",
-    text: "Je 40 Sekunden, dann 20 Sekunden Pause: Kniebeugen, Liegestütze, Knieheben, Ausfallschritte, Hampelmänner. 4 Runden.",
-    zeit: 20, stufe: 3, ort: ["drinnen", "draussen"], ausruestung: [],
+    aufwaermen: "die erste Runde ganz locker",
+    uebungen: [
+      "Kniebeugen",
+      "Liegestütze",
+      "Knieheben",
+      "Ausfallschritte",
+      "Hampelmänner",
+    ],
+    ablauf: "{30|40|45} Sekunden Übung, {30|20|15} Sekunden Pause. 4 Runden.",
+    zeit: 20, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
+  },
+  {
+    titel: "Arme und Rumpf",
+    uebungen: [
+      "{5|8|12} Liegestütze",
+      "{20|30|45} Sekunden Unterarmstütz",
+      "{10|16|24} Bergsteiger",
+      "{8|12|20}-mal im Stütz an die Schultern tippen",
+    ],
+    ablauf: "1 Minute Pause, dann von vorn. 20 Minuten lang. {Alles geht auch an einer festen Tischkante|Liegestütze gehen auch auf den Knien|Halt die Hüfte ruhig}.",
+    zeit: 20, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Kartenstapel",
-    text: "Zieh 20 Minuten lang Spielkarten. Herz: Kniebeugen, Karo: Liegestütze, Pik: Hampelmänner, Kreuz: Ausfallschritte. Der Kartenwert ist die Anzahl, Bilder zählen 10. Ohne Karten nimmst du Zufallszahlen am Handy.",
+    aufwaermen: "die ersten 4 Karten ganz locker",
+    uebungen: [
+      "Herz: Kniebeugen",
+      "Karo: Liegestütze",
+      "Pik: Hampelmänner",
+      "Kreuz: Ausfallschritte",
+    ],
+    ablauf: "Zieh 20 Minuten Karten. Der Wert ist die Anzahl, Bilder und Asse zählen {6|10|12}.",
     zeit: 20, stufe: 3, ort: ["drinnen"], ausruestung: [],
   },
   {
     titel: "Wohnzimmer-Marsch",
-    text: "Marschier 20 Minuten auf der Stelle, zum Beispiel bei einer Serie. In jeder vierten Minute ziehst du die Knie so hoch wie möglich.",
+    uebungen: [
+      "3 Minuten auf der Stelle marschieren",
+      "1 Minute Knie hoch",
+    ],
+    ablauf: "5 Runden, zum Beispiel bei einer Serie.",
     zeit: 20, stufe: 1, ort: ["drinnen"], ausruestung: [],
   },
   {
     titel: "Beweglich im Stehen",
-    text: "Geh 20 Minuten langsam von oben nach unten durch: Nacken, Schultern, Rücken, Hüfte, Beine, Füße. Je Bereich gut 3 Minuten kreisen und dehnen.",
+    uebungen: [
+      "Nacken",
+      "Schultern",
+      "Rücken",
+      "Hüfte",
+      "Beine",
+      "Füße",
+    ],
+    ablauf: "Je gut 3 Minuten kreisen und sanft dehnen.",
     zeit: 20, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: [],
   },
   {
     titel: "Lockerer Dauerlauf",
-    text: "Lauf 20 Minuten so langsam, dass du dich noch unterhalten könntest. Gehpausen sind erlaubt.",
+    uebungen: [
+      "{2 Minuten laufen, 2 Minuten gehen|20 Minuten locker laufen|15 Minuten locker laufen, 5 Minuten zügiger}",
+    ],
+    ablauf: "{5 Runden. ||}Beim lockeren Laufen solltest du dich noch unterhalten können.",
     zeit: 20, stufe: 2, ort: ["draussen"], ausruestung: [],
   },
   {
     titel: "Neue Wege",
-    text: "Geh 20 Minuten zügig und bieg an jeder Kreuzung dort ab, wo du am seltensten warst.",
+    uebungen: [
+      "20 Minuten zügig gehen",
+    ],
+    ablauf: "Bieg an jeder Kreuzung dort ab, wo du am seltensten warst.",
     zeit: 20, stufe: 1, ort: ["draussen"], ausruestung: [],
   },
   {
     titel: "Hügel-Runde",
-    text: "Such dir eine Steigung. Zügig hoch, locker runter, 14 Minuten lang. Davor und danach je 3 Minuten gemütlich gehen.",
+    aufwaermen: "4 Minuten locker einlaufen",
+    uebungen: [
+      "Zügig den Hügel hoch",
+      "Locker wieder runter",
+    ],
+    ablauf: "12 Minuten im Wechsel, danach 4 Minuten gemütlich gehen.",
     zeit: 20, stufe: 3, ort: ["draussen"], ausruestung: [],
   },
 
   // ---------- 20 Minuten, mit Ausrüstung ----------
   {
     titel: "Yoga-Fluss",
-    text: "5 Minuten Sonnengrüße, 5 Minuten Krieger-Haltungen, 5 Minuten Dehnen am Boden, 5 Minuten ruhig liegen und atmen.",
+    uebungen: [
+      "Sonnengrüße",
+      "Krieger-Haltungen",
+      "Dehnen am Boden",
+      "Ruhig liegen und atmen",
+    ],
+    ablauf: "Je 5 Minuten.",
     zeit: 20, stufe: 1, ort: ["drinnen", "draussen"], ausruestung: ["matte"],
   },
   {
     titel: "Seil und Kraft",
-    text: "1 Minute Seilspringen, 1 Minute Kniebeugen, 1 Minute Liegestütze, 1 Minute Pause. 5 Runden.",
+    aufwaermen: "die erste Runde ganz locker",
+    uebungen: [
+      "1 Minute Seilspringen",
+      "{10|15|25} Kniebeugen",
+      "{5|8|12} Liegestütze",
+      "1 Minute Pause",
+    ],
+    ablauf: "20 Minuten im Wechsel.",
     zeit: 20, stufe: 3, ort: ["drinnen", "draussen"], ausruestung: ["springseil"],
   },
   {
     titel: "Hantel-Ganzkörper",
-    text: "Je 10-mal: Kniebeuge, Rudern, Schulterdrücken, Kreuzheben, Curls. 90 Sekunden Pause. Wiederhole das 20 Minuten lang.",
+    aufwaermen: "die erste Runde mit wenig Gewicht",
+    uebungen: [
+      "Kniebeuge",
+      "Rudern",
+      "Schulterdrücken",
+      "Kreuzheben",
+      "Curls",
+    ],
+    ablauf: "Je {8|10|12}-mal, dann 90 Sekunden Pause. 20 Minuten lang.",
     zeit: 20, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["hanteln"],
   },
   {
     titel: "Hanteln und Matte",
-    text: "10-mal Brustdrücken im Liegen, 12-mal Schulterbrücke, 10-mal Rudern, 30 Sekunden Unterarmstütz. 1 Minute Pause. Wiederhole das 20 Minuten lang.",
+    aufwaermen: "die erste Runde mit wenig Gewicht",
+    uebungen: [
+      "{8|10|12}-mal Brustdrücken im Liegen",
+      "{10|12|15}-mal Schulterbrücke",
+      "{8|10|12}-mal Rudern",
+      "{20|30|45} Sekunden Unterarmstütz",
+    ],
+    ablauf: "1 Minute Pause, dann von vorn. 20 Minuten lang.",
     zeit: 20, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["hanteln", "matte"],
   },
   {
     titel: "Band-Ganzkörper",
-    text: "Je 12-mal: Rudern, Kniebeuge, Schulterdrücken, Band auseinanderziehen. 1 Minute Pause. Wiederhole das 20 Minuten lang.",
+    uebungen: [
+      "Rudern",
+      "Kniebeuge",
+      "Schulterdrücken",
+      "Band auseinanderziehen",
+    ],
+    ablauf: "Je {10|12|15}-mal, dann 1 Minute Pause. 20 Minuten lang.",
     zeit: 20, stufe: 2, ort: ["drinnen", "draussen"], ausruestung: ["band"],
   },
   {
     titel: "Treffer-Jagd",
-    text: "Such dir ein Ziel: Korb, Tor oder eine freie Wand. 20 Minuten werfen oder schießen, nach jedem Versuch holst du den Ball im Laufschritt.",
+    uebungen: [
+      "Auf ein Ziel werfen oder schießen",
+      "Den Ball im Laufschritt holen",
+    ],
+    ablauf: "20 Minuten. Als Ziel taugt ein Korb, ein Tor oder eine freie Wand.",
     zeit: 20, stufe: 2, ort: ["draussen"], ausruestung: ["ball"],
   },
 

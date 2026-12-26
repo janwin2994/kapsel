@@ -1,7 +1,7 @@
 "use strict";
 
 const PUNKTE = { 5: 10, 10: 20, 20: 40 };
-const NAMEN = { matte: "Matte", springseil: "Springseil", hanteln: "Kurzhanteln", band: "Widerstandsband", ball: "Ball" };
+const NAMEN = { matte: "Matte", springseil: "Springseil", hanteln: "Kurzhanteln", band: "Widerstandsband", ball: "Ball", stange: "Klimmzugstange" };
 const ORTE = ["drinnen", "draussen"];
 // Welche Stufen (siehe challenges.js) zu welcher Fitness passen
 const FITNESS = {
@@ -40,7 +40,12 @@ function serieJetzt() {
 function melden(text) { $("meldung").textContent = text; $("meldung").hidden = !text; }
 
 const alle = typeof CHALLENGES === "undefined" ? [] : CHALLENGES;
-const gueltig = alle.filter((c) => c && c.titel && c.text && PUNKTE[c.zeit]
+// {6|10|15} braucht genau drei Werte
+const textOk = (t) => typeof t === "string" && t.trim() !== ""
+  && (t.match(/\{[^{}]*\}/g) || []).every((m) => m.split("|").length === 3)
+  && !/[{}]/.test(t.replace(/\{[^{}]*\}/g, ""));
+const gueltig = alle.filter((c) => c && c.titel && PUNKTE[c.zeit]
+  && Array.isArray(c.uebungen) && c.uebungen.length && [...c.uebungen, c.ablauf, c.aufwaermen ?? "-"].every(textOk)
   && [1, 2, 3].includes(c.stufe)
   && Array.isArray(c.ort) && c.ort.length && c.ort.every((o) => ORTE.includes(o))
   && Array.isArray(c.ausruestung) && c.ausruestung.every((a) => NAMEN[a]));
@@ -50,6 +55,11 @@ if (!alle.length) {
 } else if (gueltig.length < alle.length) {
   const kaputt = alle.filter((c) => !gueltig.includes(c)).map((c) => (c && c.titel) || "ohne Titel");
   melden("Diese Einträge in challenges.js sind fehlerhaft und werden übersprungen: " + kaputt.join(", "));
+}
+
+// Setzt aus {6|10|15} den Wert ein, der zur Fitness passt
+function menge(text) {
+  return text.replace(/\{([^{}]*)\}/g, (_, werte) => werte.split("|")[(stand.auswahl.fitness || 2) - 1]);
 }
 
 function passende() {
@@ -123,6 +133,7 @@ const BILDER = {
   hanteln: '<path d="M11 16h10M8 10v12M11 8v16M21 8v16M24 10v12"/>',
   band: '<rect x="4" y="10" width="24" height="12" rx="6"/><rect x="8" y="14" width="16" height="4" rx="2"/>',
   ball: '<circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c-7 6-7 16 0 22M16 5c7 6 7 16 0 22"/>',
+  stange: '<path d="M6 28V6M26 28V6M4 8h24M12 8v5M20 8v5"/>',
 };
 const schritte = [...document.querySelectorAll(".schritt")];
 let schritt = 0, wechselt = false;
@@ -211,7 +222,7 @@ $("einstellen").addEventListener("click", () => oeffneEinstieg(1));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) zeigeStand(); });
 zeigeStand();
 $("halten").classList.toggle("neu", !stand.geuebt);
-if (stand.erledigt) stand.aktuell = null; // Stand aus der ersten Version
+if (stand.erledigt || !stand.aktuell?.uebungen) stand.aktuell = null; // Stand aus älteren Versionen
 delete stand.erledigt;
 if (stand.eingerichtet) {
   zeigeStart();

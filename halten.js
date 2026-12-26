@@ -75,7 +75,14 @@ function zettelAuf(c) {
   element("z-info").textContent =
     `${c.zeit} Minuten${c.ort.includes("drinnen") ? "" : " draußen"}${geraet ? ", " + geraet : ""}`;
   element("z-titel").textContent = c.titel;
-  element("z-text").textContent = c.text;
+  element("z-warm").textContent = c.aufwaermen ? "Aufwärmen: " + menge(c.aufwaermen) : "";
+  element("z-warm").hidden = !c.aufwaermen;
+  element("z-liste").replaceChildren(...c.uebungen.map((u) => {
+    const zeile = document.createElement("li");
+    zeile.textContent = menge(u);
+    return zeile;
+  }));
+  element("z-ablauf").textContent = menge(c.ablauf);
   const s = document.querySelector(".scheibe").getBoundingClientRect();
   fund.hidden = false;
   document.querySelector("main").inert = true;
