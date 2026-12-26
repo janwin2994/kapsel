@@ -1,6 +1,6 @@
 # Sportwürfel
 
-Zeit wählen, Kugel gedrückt halten, Challenge machen. Die Ausrüstung steckt hinter dem Symbol oben rechts.
+Zeit wählen, Kugel gedrückt halten, Challenge machen. Fitness, Ausrüstung und Zeit fragt die App beim ersten Start ab, ändern geht über das Symbol oben rechts.
 Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen nur im Browser.
 
 ## Challenges ändern
@@ -12,7 +12,12 @@ Reines HTML, CSS und JavaScript, ohne Server und Konto. Punkte und Serie liegen 
 ## Punkte und Serie
 
 5 Min. = 10, 10 Min. = 20, 20 Min. = 40 Punkte (Zeile `PUNKTE` in `app.js`).
-Wie lange gehalten wird, steht in `kugel.js` (Zeile `HALTEN`).
+Haltedauer und Tempo der Übergänge stehen in `kugel.js` (`HALTEN` und `TEMPO`).
+
+## Hintergrundbild
+
+`bilder/hintergrund.jpg` durch ein eigenes Bild mit demselben Namen ersetzen (Hochformat, am besten unter 400 KB).
+Wie stark es abgedunkelt wird, steht in `style.css` (`--abdunkeln`).
 Die Serie zählt Tage in Folge mit mindestens einer geschafften Challenge.
 
 ## Lokal starten

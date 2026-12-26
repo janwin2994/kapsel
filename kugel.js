@@ -2,7 +2,9 @@
 // Glaskugel mit Kapseln. Gedrückt halten füllt den Ring, danach fällt eine Kapsel heraus.
 
 const HALTEN = 1100; // so lange muss gehalten werden, in Millisekunden
-const FARBEN = ["#f2a27e", "#f3d38a", "#e77f73", "#f3ead6", "#9cc7a4"];
+// Dauer der Übergänge in Millisekunden
+const TEMPO = { fallen: 1100, aufsteigen: 1000, oeffnen: 900, schliessen: 600, verschwinden: 700 };
+const FARBEN = ["#f2a27e", "#f3d38a", "#e77f73", "#f3ead6", "#cfa3a8"];
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function kapselBild(r, farbe) {
@@ -107,8 +109,11 @@ function kugel(knopf, { beiFertig, beiAbbruch }) {
     kapseln = kapseln.filter((k) => k !== a);
     // Die unterste Kapsel fällt durch das Glas nach unten
     await a.bild.animate(
-      [{ transform: `translate(${a.x}px, ${a.y}px)` }, { transform: `translate(120px, 290px) rotate(90deg)`, opacity: 1, offset: .9 }, { transform: "translate(120px, 300px) rotate(90deg)", opacity: 0 }],
-      { duration: RUHIG ? 1 : 420, easing: "ease-in", fill: "forwards" }).finished;
+      [{ transform: `translate(${a.x}px, ${a.y}px) rotate(${a.w}deg)`, easing: "ease-in-out" },
+        { transform: `translate(120px, 226px) rotate(${a.w + 40}deg)`, offset: .4, easing: "cubic-bezier(.5, 0, .8, .5)" },
+        { transform: `translate(120px, 400px) rotate(${a.w + 130}deg)`, opacity: 1, offset: .92 },
+        { transform: `translate(120px, 430px) rotate(${a.w + 150}deg)`, opacity: 0 }],
+      { duration: RUHIG ? 1 : TEMPO.fallen, fill: "forwards" }).finished;
     a.bild.remove();
     neu(120, 34, naechste++);
     bewege(220);
@@ -143,14 +148,39 @@ function zettelAuf(farbe, c) {
   document.querySelector("main").inert = true;
   document.getElementById("z-titel").focus({ preventScroll: true });
 
-  const zeit = { duration: RUHIG ? 1 : 750, easing: "ease-out" };
-  const h = zettel.offsetHeight / 2;
-  const klappe = (s) => [{ transform: `translateY(${s * h + 160}px) scale(.4)` }, { transform: `translateY(${s * h}px)`, offset: .5 }, { transform: "none" }];
+  // Erst steigt die geschlossene Kapsel auf, dann klappt sie auseinander
+  const dauer = TEMPO.aufsteigen + TEMPO.oeffnen, auf = TEMPO.aufsteigen / dauer;
+  const h = zettel.offsetHeight / 2 - 8;
+  const klappe = (s) => [
+    { transform: `translateY(${s * h + innerHeight * .6}px) scale(.5)`, easing: "cubic-bezier(.2, .7, .3, 1)" },
+    { transform: `translateY(${s * h}px)`, offset: auf - .06, easing: "linear" },
+    { transform: `translateY(${s * h}px)`, offset: auf, easing: "cubic-bezier(.6, 0, .2, 1)" },
+    { transform: "none" }];
+  const blatt = [
+    { transform: "scaleY(0)", opacity: 0 }, { transform: "scaleY(0)", opacity: 0, offset: auf, easing: "cubic-bezier(.6, 0, .2, 1)" },
+    { transform: "none", opacity: 1 }];
+  const zeit = { duration: RUHIG ? 1 : dauer };
   fund.querySelector(".oben").animate(klappe(1), zeit);
   fund.querySelector(".unten").animate(klappe(-1), zeit);
-  return zettel.animate([{ transform: "scaleY(0)", opacity: 0 }, { transform: "scaleY(0)", opacity: 0, offset: .5 }, { transform: "none", opacity: 1 }], zeit).finished;
+  return zettel.animate(blatt, zeit).finished;
 }
-function zettelZu() {
-  document.getElementById("fund").hidden = true;
+
+// Kapsel schließt sich und verschwindet: nach oben zu den Punkten oder zurück nach unten
+async function zettelZu(nachOben) {
+  const fund = document.getElementById("fund"), zettel = document.getElementById("zettel");
+  const dauer = TEMPO.schliessen + TEMPO.verschwinden, zu = TEMPO.schliessen / dauer;
+  const h = zettel.offsetHeight / 2 - 8, weg = innerHeight * (nachOben ? -.6 : .6);
+  const klappe = (s) => [
+    { transform: "none", easing: "cubic-bezier(.6, 0, .2, 1)" },
+    { transform: `translateY(${s * h}px)`, offset: zu, easing: "cubic-bezier(.5, 0, .8, .5)" },
+    { transform: `translateY(${s * h * .5 + weg}px) scale(.5)` }];
+  const zeit = { duration: RUHIG ? 1 : dauer, fill: "forwards" };
+  const laufend = [
+    fund.querySelector(".oben").animate(klappe(1), zeit),
+    fund.querySelector(".unten").animate(klappe(-1), zeit),
+    zettel.animate([{ transform: "none", opacity: 1, easing: "cubic-bezier(.6, 0, .2, 1)" }, { transform: "scaleY(0)", opacity: 0, offset: zu }, { transform: "scaleY(0)", opacity: 0 }], zeit)];
+  await laufend[2].finished;
+  fund.hidden = true;
+  laufend.forEach((a) => a.cancel());
   document.querySelector("main").inert = false;
 }

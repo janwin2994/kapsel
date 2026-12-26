@@ -1,8 +1,9 @@
 :root {
   color-scheme: dark;
-  --grund: #14211d; --hoeher: #1d2d28; --linie: #3b4f48;
-  --text: #f1f0e8; --leise: #a3b3ab; --akzent: #f2a27e;
-  --papier: #f5f1e6; --tinte: #1b2925; --tinte-leise: #5b6862;
+  --grund: #19191b; --hoeher: rgb(255 255 255 / .06); --linie: rgb(255 255 255 / .22);
+  --text: #f4f2ee; --leise: #b7b6b8; --akzent: #f2a27e;
+  --papier: #f5f1e9; --tinte: #1f1f21; --tinte-leise: #636266;
+  --abdunkeln: .55; /* wie stark das Hintergrundbild abgedunkelt wird: 0 = gar nicht, 1 = schwarz */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -13,12 +14,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 button:focus-visible, input:focus-visible + span { outline: 2px solid var(--akzent); outline-offset: 4px; }
 .unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-main {
+.hintergrund {
+  position: fixed; inset: 0; z-index: -1; background: url("bilder/hintergrund.jpg") center / cover;
+}
+.hintergrund::after { content: ""; position: absolute; inset: 0; background: rgb(20 20 22 / var(--abdunkeln)); }
+
+main, #einstieg {
   position: relative; max-width: 28rem; min-height: 100dvh; margin: auto; display: flex; flex-direction: column;
   padding: calc(12px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
-  transition: opacity .35s;
+  transition: opacity .8s;
 }
-main[inert] { opacity: .12; }
+main[inert] { opacity: .08; }
+body.fragen main { display: none; }
 header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 #stand { color: var(--leise); font-variant-numeric: tabular-nums; }
 .symbol { width: 44px; height: 44px; margin-right: -10px; border-radius: 50%; display: grid; place-items: center; color: var(--leise); }
@@ -32,7 +39,7 @@ header { display: flex; align-items: center; justify-content: space-between; min
 }
 .kugel svg { display: block; width: 100%; overflow: visible; fill: none; pointer-events: none; }
 .glas { fill: var(--hoeher); }
-.glanz { stroke: #fff; stroke-opacity: .16; stroke-width: 5; stroke-linecap: round; }
+.glanz { stroke: #fff; stroke-opacity: .2; stroke-width: 5; stroke-linecap: round; }
 .spur { stroke: var(--linie); stroke-width: 1.5; }
 .ring { stroke: var(--akzent); stroke-width: 3.5; stroke-dasharray: 100 102; stroke-dashoffset: 101; }
 #hinweis { min-height: 1.5em; color: var(--leise); transition: opacity .3s; }
@@ -41,14 +48,14 @@ header { display: flex; align-items: center; justify-content: space-between; min
 .zeiten { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--leise); min-width: 0; }
 .zeiten label { position: relative; cursor: pointer; }
 .zeiten label span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 1.5px solid transparent; font-size: 1.35rem; }
-.zeiten input, .auswahl input { position: absolute; inset: 0; opacity: 0; margin: 0; }
+.zeiten input { position: absolute; inset: 0; opacity: 0; margin: 0; }
 .zeiten input:checked + span { border-color: var(--akzent); color: var(--text); }
 #meldung { margin-top: 16px; text-align: center; }
 
 /* Aufgeklappte Kapsel */
 #fund { position: fixed; inset: 0; overflow: auto; display: grid; align-content: safe center; justify-items: center; padding: 20px; }
 .haelfte { width: 92px; height: 46px; position: relative; z-index: 1; }
-.oben { border-radius: 46px 46px 0 0; background: #40544d; }
+.oben { border-radius: 46px 46px 0 0; background: #505053; }
 .unten { border-radius: 0 0 46px 46px; background: var(--farbe); }
 #zettel { width: min(100%, 21rem); margin: -8px 0; padding: 26px 24px 18px; border-radius: 4px; background: var(--papier); color: var(--tinte); text-align: center; }
 #z-info { font-size: .9rem; color: var(--tinte-leise); }
@@ -62,15 +69,27 @@ h2:focus { outline: 0; }
 #zettel .neben { color: var(--tinte-leise); }
 #zettel button:focus-visible { outline-color: var(--tinte); }
 
-/* Ausrüstung */
-dialog {
-  width: min(100%, 28rem); max-width: none; margin: auto auto 0; border: 0; border-radius: 22px 22px 0 0;
-  padding: 26px 20px calc(24px + env(safe-area-inset-bottom)); background: var(--hoeher); color: var(--text);
-}
-dialog::backdrop { background: rgb(8 14 12 / .6); }
-.auswahl { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 26px; }
-.auswahl label { position: relative; cursor: pointer; }
-.auswahl span { display: grid; place-items: center; min-height: 46px; padding: 0 18px; border: 1.5px solid var(--linie); border-radius: 23px; }
-.auswahl input:checked + span { border-color: var(--akzent); color: var(--akzent); }
+/* Einstieg */
+#einstieg header { position: relative; }
+#zurueck { margin-left: -10px; }
+.fortschritt { position: absolute; left: 50%; translate: -50%; display: flex; gap: 6px; width: 84px; }
+.fortschritt i { flex: 1; height: 3px; border-radius: 2px; background: var(--linie); transition: background .5s; }
+.fortschritt i.an { background: var(--akzent); }
+.schritt { flex: 1; display: flex; flex-direction: column; }
+.schritt h2 { font-size: 2rem; margin: 28px 0 8px; text-wrap: balance; }
+.schritt p { color: var(--leise); margin-bottom: 28px; }
+.unten-buendig h2 { margin-top: auto; font-size: 2.4rem; line-height: 1.12; }
+.schritt > .haupt { flex: none; }
+.schritt > :not(h2, p) + .haupt { margin-top: auto; }
+.zeilen { display: grid; gap: 10px; margin-top: 18px; }
+.zeilen button, .kacheln button { border: 1.5px solid var(--linie); border-radius: 16px; background: var(--hoeher); transition: border-color .3s, color .3s; }
+.zeilen button { min-height: 72px; padding: 0 20px; text-align: left; font-size: 1.15rem; }
+.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 22px; }
+.kacheln button { min-height: 100px; display: grid; place-content: center; justify-items: center; gap: 8px; }
+.kacheln button:last-child { grid-column: 1 / -1; min-height: 84px; }
+.kacheln svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#einstieg [aria-pressed=true] { border-color: var(--akzent); color: var(--akzent); }
 
-@media (prefers-reduced-motion: reduce) { main, .kugel, #hinweis { transition: none; } }
+@media (max-width: 350px) { .kacheln button { font-size: .9rem; } }
+@media (max-height: 620px) { .schritt h2 { margin-top: 12px; font-size: 1.7rem; } .kacheln button, .kacheln button:last-child { min-height: 76px; } }
+@media (prefers-reduced-motion: reduce) { main, .kugel, #hinweis, #einstieg * { transition: none; } }

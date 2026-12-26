@@ -3,13 +3,20 @@
 const PUNKTE = { 5: 10, 10: 20, 20: 40 };
 const NAMEN = { matte: "Matte", springseil: "Springseil", hanteln: "Kurzhanteln", band: "Widerstandsband", ball: "Ball" };
 const ORTE = ["drinnen", "draussen"];
+// Welche Stufen (siehe challenges.js) zu welcher Fitness passen
+const FITNESS = {
+  1: { name: "Ich fange gerade an", stufen: [1, 2] },
+  2: { name: "Ab und zu aktiv", stufen: [1, 2, 3] },
+  3: { name: "Regelmäßig im Training", stufen: [2, 3] },
+};
 const SPEICHER = "sportwuerfel";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Speicher ----------
 const stand = {
   punkte: 0, serie: 0, letzterTag: null,
-  auswahl: { zeit: 5, ausruestung: [] },
+  auswahl: { zeit: 5, ausruestung: [], fitness: null },
+  eingerichtet: false,
   aktuell: null, farbe: FARBEN[0], zuletzt: null, geuebt: false,
 };
 try { Object.assign(stand, JSON.parse(localStorage.getItem(SPEICHER))); } catch { /* leer oder gesperrt */ }
@@ -34,6 +41,7 @@ function melden(text) { $("meldung").textContent = text; $("meldung").hidden = !
 
 const alle = typeof CHALLENGES === "undefined" ? [] : CHALLENGES;
 const gueltig = alle.filter((c) => c && c.titel && c.text && PUNKTE[c.zeit]
+  && [1, 2, 3].includes(c.stufe)
   && Array.isArray(c.ort) && c.ort.length && c.ort.every((o) => ORTE.includes(o))
   && Array.isArray(c.ausruestung) && c.ausruestung.every((a) => NAMEN[a]));
 
@@ -45,8 +53,10 @@ if (!alle.length) {
 }
 
 function passende() {
-  const { zeit, ausruestung } = stand.auswahl;
-  return gueltig.filter((c) => c.zeit === zeit && c.ausruestung.every((a) => ausruestung.includes(a)));
+  const { zeit, ausruestung, fitness } = stand.auswahl;
+  const stufen = FITNESS[fitness || 2].stufen;
+  return gueltig.filter((c) => c.zeit === zeit && stufen.includes(c.stufe)
+    && c.ausruestung.every((a) => ausruestung.includes(a)));
 }
 
 // ---------- Anzeige ----------
@@ -79,52 +89,133 @@ kugel($("kugel"), {
   },
 });
 
-function schliessen() {
+async function schliessen(geschafft) {
+  if (!stand.aktuell) return;
+  if (geschafft) {
+    if (stand.letzterTag !== heute()) {
+      stand.serie = serieJetzt() + 1;
+      stand.letzterTag = heute();
+    }
+    stand.punkte += PUNKTE[stand.aktuell.zeit];
+  }
   stand.aktuell = null;
   speichern();
-  zettelZu();
+  await zettelZu(geschafft);
   zeigeStand();
   $("kugel").focus({ preventScroll: true, focusVisible: false });
 }
+$("andere").addEventListener("click", () => schliessen(false));
+$("geschafft").addEventListener("click", () => schliessen(true));
 
-$("andere").addEventListener("click", () => { if (stand.aktuell) schliessen(); });
+// ---------- Zeitwahl auf dem Startbildschirm ----------
+const zeitfelder = [...document.querySelectorAll("[name=zeit]")];
+function zeigeZeit() { for (const f of zeitfelder) f.checked = Number(f.value) === stand.auswahl.zeit; }
+for (const f of zeitfelder) f.addEventListener("change", () => { stand.auswahl.zeit = Number(f.value); speichern(); });
 
-$("geschafft").addEventListener("click", () => {
-  if (!stand.aktuell) return;
-  if (stand.letzterTag !== heute()) {
-    stand.serie = serieJetzt() + 1;
-    stand.letzterTag = heute();
-  }
-  stand.punkte += PUNKTE[stand.aktuell.zeit];
-  schliessen();
-});
+// ---------- Einstieg: drei Fragen vor der ersten Challenge ----------
+const BILDER = {
+  matte: '<path d="M5 20h22a4 4 0 1 0-4-4v4M5 20v4h22"/>',
+  springseil: '<path d="M8 5v7M24 5v7M8 12c0 20 16 20 16 0"/>',
+  hanteln: '<path d="M11 16h10M8 10v12M11 8v16M21 8v16M24 10v12"/>',
+  band: '<rect x="4" y="10" width="24" height="12" rx="6"/><rect x="8" y="14" width="16" height="4" rx="2"/>',
+  ball: '<circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c-7 6-7 16 0 22M16 5c7 6 7 16 0 22"/>',
+};
+const schritte = [...document.querySelectorAll(".schritt")];
+let schritt = 0, wechselt = false;
+const blende = (element, von, nach, ms) => element.animate(
+  [{ opacity: von, transform: von ? "none" : "translateY(14px)" }, { opacity: nach, transform: "none" }],
+  { duration: RUHIG ? 1 : ms, easing: "ease-in-out" }).finished;
 
-// ---------- Auswahl ----------
-for (const feld of document.querySelectorAll("[name=zeit]")) {
-  feld.checked = Number(feld.value) === stand.auswahl.zeit;
-  feld.addEventListener("change", () => { stand.auswahl.zeit = Number(feld.value); speichern(); });
+function zeigeAngaben() {
+  const { fitness, ausruestung, zeit } = stand.auswahl;
+  const setze = (id, an) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", an(b.dataset.wert)));
+  setze("f-fit", (w) => Number(w) === fitness);
+  setze("f-geraete", (w) => ausruestung.includes(w));
+  setze("f-zeit", (w) => stand.eingerichtet && Number(w) === zeit);
+  $("f-geraete-weiter").textContent = ausruestung.length ? "Weiter" : "Nichts davon";
 }
 
-$("a-liste").innerHTML = Object.entries(NAMEN).map(([wert, name]) =>
-  `<label><input type="checkbox" value="${wert}"><span>${name}</span></label>`).join("");
-const geraete = [...$("a-liste").querySelectorAll("input")];
-for (const feld of geraete) {
-  feld.checked = stand.auswahl.ausruestung.includes(feld.value);
-  feld.addEventListener("change", () => {
-    stand.auswahl.ausruestung = geraete.filter((g) => g.checked).map((g) => g.value);
+function zeigeSchritt(n) {
+  schritt = n;
+  schritte.forEach((s, i) => { s.hidden = i !== n; });
+  $("zurueck").style.visibility = n ? "visible" : "hidden";
+  document.querySelectorAll(".fortschritt i").forEach((e, i) => e.classList.toggle("an", i < n));
+  document.querySelector(".fortschritt").hidden = !n;
+  scrollTo(0, 0);
+  schritte[n].querySelector("h2").focus({ preventScroll: true });
+  return blende(schritte[n], 0, 1, 600);
+}
+
+async function geheZu(n) {
+  if (wechselt) return;
+  wechselt = true;
+  await blende(schritte[schritt], 1, 0, 350);
+  if (n >= schritte.length || (n === 0 && stand.eingerichtet)) {
+    stand.eingerichtet = true;
     speichern();
+    zeigeStart();
+  } else {
+    await zeigeSchritt(n);
+  }
+  wechselt = false;
+}
+
+function oeffneEinstieg(n) {
+  document.body.classList.add("fragen");
+  $("start").inert = true;
+  $("einstieg").hidden = false;
+  zeigeAngaben();
+  zeigeSchritt(n);
+}
+function zeigeStart() {
+  document.body.classList.remove("fragen");
+  $("einstieg").hidden = true;
+  $("start").inert = false;
+  zeigeZeit();
+  blende($("start"), 0, 1, 900);
+}
+
+const knopf = (wert, inhalt) => `<button type="button" data-wert="${wert}">${inhalt}</button>`;
+$("f-fit").innerHTML = Object.entries(FITNESS).map(([w, f]) => knopf(w, f.name)).join("");
+$("f-geraete").innerHTML = Object.entries(NAMEN).map(([w, n]) => knopf(w, `<svg viewBox="0 0 32 32" aria-hidden="true">${BILDER[w]}</svg>${n}`)).join("");
+$("f-zeit").innerHTML = Object.keys(PUNKTE).map((w) => knopf(w, `${w} Minuten`)).join("");
+
+function waehle(id, setzen, weiter) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || wechselt) return;
+    setzen(b.dataset.wert);
+    speichern();
+    zeigeAngaben();
+    if (weiter) {
+      b.setAttribute("aria-pressed", true);
+      geheZu(schritt + 1);
+    }
   });
 }
-$("einstellen").addEventListener("click", () => $("ausruestung").showModal());
-$("ausruestung").addEventListener("click", (e) => { if (e.target === $("ausruestung")) $("ausruestung").close(); });
+waehle("f-fit", (w) => { stand.auswahl.fitness = Number(w); }, true);
+waehle("f-zeit", (w) => { stand.auswahl.zeit = Number(w); }, true);
+waehle("f-geraete", (w) => {
+  const a = stand.auswahl.ausruestung;
+  stand.auswahl.ausruestung = a.includes(w) ? a.filter((x) => x !== w) : [...a, w];
+});
+document.querySelectorAll("[data-weiter]").forEach((b) => b.addEventListener("click", () => geheZu(schritt + 1)));
+$("zurueck").addEventListener("click", () => geheZu(schritt - 1));
+$("einstellen").addEventListener("click", () => oeffneEinstieg(1));
 
+// ---------- Start ----------
 document.addEventListener("visibilitychange", () => { if (!document.hidden) zeigeStand(); });
-
 zeigeStand();
 $("hinweis").classList.toggle("weg", stand.geuebt);
-// Eine offene Challenge bleibt nach dem Neuladen sichtbar
 if (stand.erledigt) stand.aktuell = null; // Stand aus der ersten Version
 delete stand.erledigt;
-if (stand.aktuell) zettelAuf(stand.farbe, stand.aktuell);
+if (stand.eingerichtet) {
+  zeigeStart();
+  // Eine offene Challenge bleibt nach dem Neuladen sichtbar
+  if (stand.aktuell) zettelAuf(stand.farbe, stand.aktuell);
+} else {
+  stand.aktuell = null;
+  oeffneEinstieg(0);
+}
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
